@@ -8,6 +8,22 @@ team: infotek
 # Andre workloads fra samme repo føres opp i nais_workloads: [navn, ...].
 repos:
   # ── Namespace: infotek ─────────────────────────────────────────────────────
+  - name: infotek-minimum-kontrollrammeverk
+    org: navikt
+    namespace: infotek
+    description: Infotek minimum kontrollrammeverk
+    stack: []
+    default_branch: main
+    managed: true
+    environments: [dev-gcp, prod-gcp]
+  - name: infotekportalen
+    org: navikt
+    namespace: infotek
+    description: Intern portal med lenker til Infotek-teamets applikasjoner
+    stack: []
+    default_branch: main
+    managed: true
+    environments: [dev-gcp]
   - name: infotek-databaseuttrekk
     org: navikt
     namespace: infotrygd

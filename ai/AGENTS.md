@@ -72,6 +72,8 @@ Rydd opp egne artefakter når økten er ferdig hvis de ikke lenger trengs.
 
 | Repo | Org | Namespace | Miljøer | Forvaltet |
 |------|-----|-----------|---------|-----------|
+| [infotek-minimum-kontrollrammeverk](https://github.com/navikt/infotek-minimum-kontrollrammeverk) | `navikt` | `infotek` | dev-gcp, prod-gcp | ✅ |
+| [infotekportalen](https://github.com/navikt/infotekportalen) | `navikt` | `infotek` | dev-gcp | ✅ |
 | [infotek-databaseuttrekk](https://github.com/navikt/infotek-databaseuttrekk) | `navikt` | `infotrygd` | prod-fss, prod-gcp | ✅ |
 | [infotek-statistikk](https://github.com/navikt/infotek-statistikk) | `navikt` | `infotek` | dev-gcp | ✅ |
 | [infotrygd-the-final-countdown](https://github.com/navikt/infotrygd-the-final-countdown) | `navikt` | `infotek` | dev-gcp | ✅ |
@@ -90,6 +92,6 @@ Rydd opp egne artefakter når økten er ferdig hvis de ikke lenger trengs.
 | [historisk-valutakalkulator](https://github.com/navikt/historisk-valutakalkulator) | `navikt` | `historisk` | — | ❌ |
 | [historisk-avgiftssystem](https://github.com/navikt/historisk-avgiftssystem) | `navikt` | `historisk` | dev-gcp, prod-gcp | ❌ |
 | [infotek-personkort](https://github.com/navikt/infotek-personkort) | `navikt` | `infotek` | — | ❌ |
-| [genie](https://github.com/navikt/genie) | `navikt` | `infotek` | dev-gcp | ✅ |
+| [genie](https://github.com/navikt/genie) | `navikt` | `infotek` | — | ✅ |
 
 <!-- AUTO-GENERATED:REPOS END -->
