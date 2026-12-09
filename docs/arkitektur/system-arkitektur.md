@@ -339,7 +339,7 @@ Felles Nais, Entra, Vault, PDL og Tilgangsmaskin er infrastruktur-/provider-avhe
 | Historiske apper | Pensjon/TU `POST /api/data`; regnskap `POST /api/innsyn/personEllerOrganisasjon`; pensjon `POST /api/ensligForsoerger/harPensjonsdata` | Egen UI med bruker; pensjon også ekstern systemkonsument; separate drifts-/jobbruter | E05/E22/E26 |
 | Genie | Sak, vedtak, brev, klage, oppgave og historikk under `/api`; OpenAPI-generert klient | Egen UI; rolle/tema/enhet/personkontroll | E01/E26 |
 | Genie-pdfgen | `POST /api/v1/genpdf/genie/brev`, `/api/v1/genpdf/genie/notat`; HTML under `/api/v1/genhtml/genie/...` | Genie HTTP; inbound-policy avgrenser workload | E08 |
-| Feed-proxy | Blant annet `GET /sykepenger/vedtaksfeed/v1/feed`, `GET /fpsak/foreldrepenger/v1/feed`, `POST /oppgave/v1/opprett` | STS-inn, egne Azure-tokens ut; utgående Oppgave-API har andre ruter | E23/E24 |
+| Feed-proxy | Blant annet `GET /api/sykepenger/vedtaksfeed/v1/feed`, `GET /api/fpsak/foreldrepenger/v1/feed`, `POST /api/oppgave/v1/opprett` | STS-inn, egne Azure-tokens ut; utgående Oppgave-API har andre ruter | E23/E24 |
 | Portal/countdown | Statisk HTTP og health-ruter | Nettleser; ingen forretnings-API-er identifisert | E01/E28 |
 
 PDL og SAF er eksterne GraphQL-providere. Ingen egen GraphQL-server er identifisert i de 15 repoene. OpenAPI-generator i Genie bruker `/v3/api-docs`; det er ikke identifisert statiske `*openapi*.yaml`-spesifikasjoner i scoped repoer.
