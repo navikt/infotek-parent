@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infotek: systemarkitektur med databaser</title>
+  <style>
+    body { margin: 24px auto; padding: 0 24px; max-width: 1600px; color: #172b4d; background: #fff; font: 16px/1.6 Arial, sans-serif; }
+    h1, h2, h3 { line-height: 1.3; }
+    h2 { margin-top: 32px; }
+    a { color: #0052cc; }
+    code { overflow-wrap: anywhere; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { padding: 10px; border: 1px solid #c1cede; text-align: left; vertical-align: top; }
+    th { background: #f0f4fa; }
+    .notice { padding: 12px 18px; border-left: 4px solid #946200; background: #fff8eb; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    button { padding: 10px 16px; border: 0; border-radius: 4px; background: #0052cc; color: #fff; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button:focus-visible, a:focus-visible, .diagram:focus-visible { outline: 3px solid #946200; outline-offset: 3px; }
+    .diagram, .table-scroll { overflow-x: auto; }
+    .diagram { border: 1px solid #c1cede; border-radius: 8px; }
+    svg { display: block; width: 100%; min-width: 1100px; height: auto; }
+    #export-status { min-height: 1.6em; }
+    @media print { .instructions { display: none; } body { margin: 0; padding: 0; } svg { min-width: 0; } .diagram { border: 0; } }
+  </style>
+</head>
+<body>
+  <aside class="instructions" aria-label="Bruk i Confluence">
+    <h2>Bruk i Confluence</h2>
+    <p>Åpne denne filen i nettleseren. Last ned diagrammet som PNG og sett det inn som bildevedlegg i Confluence.
+      Kopier deretter ønsket tekst og tabeller fra siden. Vanlig kopiering bevarer ikke nødvendigvis SVG-diagrammet.
+      SVG kan lastes ned for videre redigering. Filen bruker ingen eksterne skript, fonter eller diagramtjenester.</p>
+    <p>For et redigerbart Gliffy-diagram: last ned <a href="system-arkitektur.gliffy" download>system-arkitektur.gliffy</a>.
+      Opprett et nytt Gliffy-diagram i Confluence, velg <strong>Import a Diagram</strong> og deretter
+      <strong>Browse</strong>, og åpne filen. Bokser, databasesymboler, tekst og piler er egne redigerbare objekter,
+      ikke et innebygd bilde. Import og utseende må kontrolleres i deres Gliffy-versjon.
+      Se <a href="https://help.gliffy.com/confluence/Content/GliffyConfluence/Importing-diagrams-Confluence.htm">Gliffys importveiledning</a>.</p>
+    <div class="actions">
+      <button type="button" id="download-png">Last ned PNG til Confluence</button>
+      <button type="button" id="download-svg">Last ned SVG</button>
+    </div>
+    <p id="export-status" role="status" aria-live="polite"></p>
+    <noscript><p>Eksportknappene krever JavaScript. Diagram og tekst kan fortsatt leses og skrives ut.</p></noscript>
+  </aside>
+
+  <main>
+    <h1>Infotek: systemarkitektur med databaser</h1>
+    <p>15 repoer, inkludert verktøyrepoet <code>infotek-parent</code>, definerer 18 workloads i namespace
+      <code>infotek</code>, <code>infotrygd</code> og <code>historisk</code>.
+      Kildegrunnlag: lokale arbeidskopier analysert <time datetime="2026-12-09">9. desember 2026</time>.</p>
+    <p class="notice">Diagrammet viser implementert og konfigurert arkitektur, ikke bekreftet driftsstatus.
+      Flere arbeidskopier stod på feature-branches. <strong>NEEDS VERIFICATION</strong> betyr at aktiv deployment,
+      ekstern konsument, tilgang eller fysisk databasekobling ikke er kontrollert.</p>
+
+    <h2>Samlet arkitektur</h2>
+    <p>Les én oppgavegruppe om gangen. Blå piler viser kall eller eksplisitt angitt dataflyt.
+      Stiplede piler viser betingede eller ikke runtime-verifiserte forbindelser.
+      Grønne sylindere er app-eide PostgreSQL-databaser; gule sylindere er Oracle-kilder.
+      Oracle vises i flere grupper for lesbarhet, uten at dette fastslår antall fysiske databaser.</p>
+
+    <div class="diagram" tabindex="0" role="region" aria-label="Systemarkitektur, kan rulles horisontalt">
+      <svg id="architecture" xmlns="http://www.w3.org/2000/svg" width="1600" height="2320" viewBox="0 0 1600 2320" role="img" aria-labelledby="diagram-title diagram-description">
+        <title id="diagram-title">Infotek: 15 repoer, 18 workloads og databaser</title>
+        <desc id="diagram-description">Fem oppgavegrupper viser databaseuttrekk og statistikk, bruker- og saksinnsyn,
+          historiske importer gjennom Exodus, Genie med Kafka og dokumenter, og selvstendige apper og verktøy.
+          Seks PostgreSQL-databaser eies av kontrollrammeverk, statistikk, pensjon, regnskap, TU og Genie.
+          Historiske importer går gjennom REST og appenes egne jobber, ikke direkte database-replikering.
+          Oracle-klientene har separate konfigurerte tilganger; fysisk deling er ukjent.
+          Genie-statistikk er ikke koblet til infotek-statistikk. Replikering måler status, men flytter ikke data.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#0052cc"/></marker>
+          <marker id="pending-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#946200"/></marker>
+        </defs>
+        <style>
+          text { font-family: Arial, sans-serif; fill: #172b4d; }
+          .title { font-size: 28px; font-weight: 700; }
+          .heading { font-size: 23px; font-weight: 700; }
+          .name { font-size: 19px; font-weight: 700; }
+          .long { font-size: 16px; font-weight: 700; }
+          .detail { font-size: 17px; }
+          .small { font-size: 16px; fill: #42526e; }
+          .label { font-size: 15px; fill: #0052cc; text-anchor: middle; }
+          .group { fill: #f4f7fb; stroke: #c1cede; stroke-width: 2; }
+          .app { fill: #fff; stroke: #315d96; stroke-width: 2; }
+          .external { fill: #fff; stroke: #68758a; stroke-width: 2; stroke-dasharray: 6 4; }
+          .db { fill: #e3fcef; stroke: #217956; stroke-width: 2; }
+          .oracle { fill: #fff2cc; stroke: #946200; stroke-width: 2; }
+          .topic { fill: #f2eaff; stroke: #6554c0; stroke-width: 2; }
+          .tool { fill: #eceef1; stroke: #68758a; stroke-width: 2; }
+          .edge { fill: none; stroke: #0052cc; stroke-width: 2.5; marker-end: url(#arrow); }
+          .pending { fill: none; stroke: #946200; stroke-width: 2.5; stroke-dasharray: 7 5; marker-end: url(#pending-arrow); }
+        </style>
+        <rect width="1600" height="2320" fill="#fff"/>
+        <text x="30" y="42" class="title">Infotek: apper, dataflyt og dataeierskap</text>
+        <text x="30" y="76" class="detail">Nav-ansatt → egen brukerflate → app/BFF. Wonderwall/Entra beskytter konfigurerte innganger.</text>
+        <text x="30" y="107" class="small">Blå pil = implementert. Stiplet = betinget/ikke runtime-verifisert. Databaseteknologi beviser ikke felles database.</text>
+        <text x="30" y="135" class="small">Namespace/miljø viser konfigurert hovedplassering. Svar går tilbake til kaller hvis ikke en egen dataretning er tegnet.</text>
+
+        <g data-flow="databaseuttrekk-statistikk">
+          <rect x="30" y="160" width="1540" height="365" rx="10" class="group"/>
+          <text x="50" y="197" class="heading">A. Databaseuttrekk → eierbundet statistikkutkast → separat lagring</text>
+          <g data-repo="infotek-databaseuttrekk" data-workloads="infotrygd-databaseuttrekk-frontend infotrygd-databaseuttrekk-backend">
+            <rect x="50" y="230" width="450" height="100" rx="6" class="app"/>
+            <text x="65" y="259" class="name">infotrygd-databaseuttrekk-backend</text>
+            <text x="65" y="287" class="detail">infotrygd · prod FSS · Oracle-aggregater</text>
+            <text x="65" y="313" class="small">Dev: GCP/mock. Repo: infotek-databaseuttrekk</text>
+            <rect x="570" y="230" width="450" height="100" rx="6" class="app"/>
+            <text x="585" y="259" class="name">infotrygd-databaseuttrekk-frontend</text>
+            <text x="585" y="287" class="detail">infotrygd · GCP · React + Spring Boot-BFF</text>
+            <text x="585" y="313" class="small">OBO: kaller på vegne av innlogget bruker</text>
+          </g>
+          <g data-repo="infotek-statistikk" data-workloads="infotek-statistikk">
+            <rect x="1090" y="230" width="450" height="100" rx="6" class="app"/>
+            <text x="1105" y="259" class="name">infotek-statistikk</text>
+            <text x="1105" y="287" class="detail">infotek · GCP · React + backend</text>
+            <text x="1105" y="313" class="small">POST /api/importutkast · eier/rolle/azp-sjekk</text>
+          </g>
+          <path d="M570 270 H500" class="edge"/><text x="535" y="252" class="label">REST</text>
+          <path d="M1020 270 H1090" class="pending"/><text x="1055" y="252" class="label">OBO</text>
+          <g data-store="oracle" data-owner="external">
+            <path d="M50 398 C50 374 500 374 500 398 V458 C500 482 50 482 50 458 Z" class="oracle"/>
+            <path d="M50 398 C50 422 500 422 500 398" fill="none" stroke="#946200" stroke-width="2"/>
+            <text x="75" y="445" class="name">Oracle / schema INFOTRYGD</text>
+          </g>
+          <path d="M275 330 V380" class="edge"/><text x="385" y="358" class="label">JDBC / les</text>
+          <g data-store="postgresql" data-owner="infotek-statistikk">
+            <path d="M1090 398 C1090 374 1540 374 1540 398 V458 C1540 482 1090 482 1090 458 Z" class="db"/>
+            <path d="M1090 398 C1090 422 1540 422 1540 398" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="1110" y="439" class="name">PostgreSQL 18 · schema statistikk</text>
+            <text x="1110" y="463" class="small">Månedstall / historikk / importutkast</text>
+          </g>
+          <path d="M1315 330 V380" class="edge"/><text x="1420" y="358" class="label">JPA/JDBC</text>
+          <text x="570" y="389" class="detail">Overfører viste aggregater, ikke ny uthenting.</text>
+          <text x="570" y="418" class="detail">Flaggstyrt. Prod-runtime: NEEDS VERIFICATION.</text>
+          <text x="570" y="447" class="small">Ingen delt database eller statistikk → Oracle.</text>
+          <text x="50" y="504" class="small">Kildebevis E01–E03, E06–E07. Opprettet utkast endrer ikke månedstall før brukeren lagrer.</text>
+        </g>
+
+        <g data-flow="innsyn">
+          <rect x="30" y="545" width="1540" height="305" rx="10" class="group"/>
+          <text x="50" y="581" class="heading">B. Bruker- og saksinnsyn: separate backend-kjeder</text>
+          <g data-repo="infotrygd-brukeroppslag" data-workloads="infotrygd-brukeroppslag-frontend infotrygd-brukeroppslag-backend">
+            <rect x="50" y="610" width="450" height="85" rx="6" class="app"/>
+            <text x="65" y="640" class="name">infotrygd-brukeroppslag-frontend</text>
+            <text x="65" y="670" class="detail">infotrygd · GCP · React + BFF</text>
+            <rect x="570" y="610" width="450" height="85" rx="6" class="app"/>
+            <text x="585" y="640" class="name">infotrygd-brukeroppslag-backend</text>
+            <text x="585" y="670" class="detail">infotrygd · FSS · gruppe/personkontroll</text>
+          </g>
+          <g data-store="oracle" data-owner="external">
+            <path d="M1090 625 C1090 601 1540 601 1540 625 V675 C1540 699 1090 699 1090 675 Z" class="oracle"/>
+            <path d="M1090 625 C1090 649 1540 649 1540 625" fill="none" stroke="#946200" stroke-width="2"/>
+            <text x="1110" y="673" class="name">Oracle · schema per workload</text>
+          </g>
+          <path d="M500 650 H570" class="edge"/><text x="535" y="632" class="label">OBO</text>
+          <path d="M1020 650 H1090" class="edge"/><text x="1055" y="632" class="label">JDBC</text>
+          <rect x="50" y="735" width="450" height="75" rx="6" class="external"/>
+          <text x="65" y="764" class="name">Gosys / infotrygd-sak-rest-facade</text>
+          <text x="65" y="792" class="small">Ekstern konsument konfigurert i isa</text>
+          <g data-repo="infotrygd-hentsaksliste" data-workloads="infotrygd-hentsaksliste-backend">
+            <rect x="570" y="735" width="450" height="75" rx="6" class="app"/>
+            <text x="585" y="764" class="name">infotrygd-hentsaksliste-backend</text>
+            <text x="585" y="792" class="small">infotrygd · FSS · egen systemrolle api_gosys</text>
+          </g>
+          <path d="M500 772 H570" class="pending"/><text x="535" y="754" class="label">REST</text>
+          <path d="M1020 760 H1055 V685 H1090" class="edge"/>
+          <rect x="1090" y="735" width="450" height="75" rx="6" class="external"/>
+          <text x="1110" y="764" class="name">PDL / Tilgangsmaskin</text>
+          <text x="1110" y="792" class="small">GraphQL/person · REST/tilgang · audit i appene</text>
+          <path d="M1020 790 H1090" class="edge"/>
+          <path d="M795 695 V715 H1315 V735" class="edge"/>
+          <text x="50" y="834" class="small">E04, E06, E14–E15, E21. Systemrollen har separat adgangsløp. Ingen backend-til-backend-kobling mellom appene.</text>
+        </g>
+
+        <g data-flow="historiske-data">
+          <rect x="30" y="870" width="1540" height="415" rx="10" class="group"/>
+          <text x="50" y="908" class="heading">C. Historisk innsyn: Exodus → importjobber → tre egne PostgreSQL-databaser</text>
+          <g data-repo="historisk-exodus" data-workloads="historisk-exodus historisk-exodus-helt">
+            <rect x="50" y="940" width="350" height="100" rx="6" class="app"/>
+            <text x="65" y="969" class="name">historisk-exodus</text>
+            <text x="65" y="997" class="detail">historisk · FSS · uttrekks-API</text>
+            <text x="65" y="1024" class="small">Også historisk-exodus-helt, eget schema</text>
+          </g>
+          <g data-repo="historisk-pensjon" data-workloads="historisk-pensjon">
+            <rect x="500" y="940" width="330" height="100" rx="6" class="app"/>
+            <text x="515" y="969" class="name">historisk-pensjon</text>
+            <text x="515" y="997" class="detail">historisk · GCP · React/API</text>
+            <text x="515" y="1024" class="small">Egne importjobber og iterator</text>
+          </g>
+          <g data-repo="historisk-regnskap" data-workloads="historisk-regnskap">
+            <rect x="850" y="940" width="330" height="100" rx="6" class="app"/>
+            <text x="865" y="969" class="name">historisk-regnskap</text>
+            <text x="865" y="997" class="detail">historisk · GCP · React/API</text>
+            <text x="865" y="1024" class="small">Egne importjobber og iterator</text>
+          </g>
+          <g data-repo="historisk-tidsbegrenset-uforestonad" data-workloads="historisk-tidsbegrenset-uforestonad">
+            <rect x="1200" y="940" width="340" height="100" rx="6" class="app"/>
+            <text x="1210" y="969" class="long">historisk-tidsbegrenset-uforestonad</text>
+            <text x="1215" y="997" class="detail">historisk · GCP · React/API</text>
+            <text x="1215" y="1024" class="small">Egne importjobber og iterator</text>
+          </g>
+          <path d="M400 990 H450 V1080 H1370 V1040" class="edge"/>
+          <path d="M665 1080 V1040" class="edge"/><path d="M1015 1080 V1040" class="edge"/>
+          <text x="965" y="1110" class="label">JSON-batcher som REST-svar; appene starter kall med client_credentials [E05]</text>
+          <g data-store="oracle" data-owner="external">
+            <path d="M50 1160 C50 1136 400 1136 400 1160 V1220 C400 1244 50 1244 50 1220 Z" class="oracle"/>
+            <path d="M50 1160 C50 1184 400 1184 400 1160" fill="none" stroke="#946200" stroke-width="2"/>
+            <text x="70" y="1200" class="name">Oracle · historiske kilder</text>
+            <text x="70" y="1227" class="small">Helt-varianten har eget tilgangsoppsett</text>
+          </g>
+          <path d="M225 1040 V1142" class="edge"/><text x="325" y="1098" class="label">JDBC / les</text>
+          <g data-store="postgresql" data-owner="historisk-pensjon">
+            <path d="M500 1160 C500 1136 830 1136 830 1160 V1220 C830 1244 500 1244 500 1220 Z" class="db"/>
+            <path d="M500 1160 C500 1184 830 1184 830 1160" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="520" y="1200" class="name">Pensjon · PostgreSQL 14</text>
+            <text x="520" y="1227" class="small">PS/PSH + tmp_import + jobbtilstand</text>
+          </g>
+          <g data-store="postgresql" data-owner="historisk-regnskap">
+            <path d="M850 1160 C850 1136 1180 1136 1180 1160 V1220 C1180 1244 850 1244 850 1220 Z" class="db"/>
+            <path d="M850 1160 C850 1184 1180 1184 1180 1160" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="870" y="1200" class="name">Regnskap · PostgreSQL 15</text>
+            <text x="870" y="1227" class="small">KP/UH + tmp_import + jobbtilstand</text>
+          </g>
+          <g data-store="postgresql" data-owner="historisk-tidsbegrenset-uforestonad">
+            <path d="M1200 1160 C1200 1136 1540 1136 1540 1160 V1220 C1540 1244 1200 1244 1200 1220 Z" class="db"/>
+            <path d="M1200 1160 C1200 1184 1540 1184 1540 1160" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="1220" y="1200" class="name">TU · PostgreSQL 16</text>
+            <text x="1220" y="1227" class="small">T/AF/RR + tmp_import + jobbtilstand</text>
+          </g>
+          <path d="M800 1040 V1142" class="edge"/><path d="M1150 1040 V1142" class="edge"/><path d="M1510 1040 V1142" class="edge"/>
+          <text x="50" y="1267" class="small">E05–E07, E14–E16, E20, E22, E25. Jobber poller hvert 30. sekund; ikke fullimport hvert 30. sekund. PDL/tilgang; regnskap også EREG.</text>
+        </g>
+
+        <g data-flow="genie">
+          <rect x="30" y="1305" width="1540" height="405" rx="10" class="group"/>
+          <text x="50" y="1343" class="heading">D. Genie: sak, brev, klage og betaling med eget lager</text>
+          <g data-repo="genie" data-workloads="genie genie-pdfgen">
+            <rect x="50" y="1375" width="450" height="95" rx="6" class="app"/>
+            <text x="65" y="1405" class="name">genie</text>
+            <text x="65" y="1433" class="detail">infotek · GCP · React/API · interne libs</text>
+            <text x="65" y="1458" class="small">Rolle, tema, enhet og persontilgang</text>
+            <rect x="570" y="1375" width="450" height="95" rx="6" class="app"/>
+            <text x="585" y="1405" class="name">genie-pdfgen</text>
+            <text x="585" y="1433" class="detail">infotek · GCP · separat image, samme repo</text>
+            <text x="585" y="1458" class="small">PDF/HTML fra brev- og notatmaler</text>
+          </g>
+          <path d="M500 1410 H570" class="edge"/><text x="535" y="1392" class="label">HTTP</text>
+          <rect x="1090" y="1375" width="450" height="95" rx="6" class="external"/>
+          <text x="1105" y="1405" class="name">Eksterne API-er</text>
+          <text x="1105" y="1433" class="small">PDL / Tilgangsmaskin / EREG / Oppgave</text>
+          <text x="1105" y="1458" class="small">Dokarkiv / Dokdist / SAF / Entra Proxy / Kabal</text>
+          <path d="M275 1375 V1360 H1315 V1375" class="edge"/>
+          <g data-store="postgresql" data-owner="genie">
+            <path d="M50 1550 C50 1526 500 1526 500 1550 V1630 C500 1654 50 1654 50 1630 Z" class="db"/>
+            <path d="M50 1550 C50 1574 500 1574 500 1550" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="70" y="1596" class="name">Genie · PostgreSQL 18</text>
+            <text x="70" y="1625" class="small">Sak / vedtak / brev / betaling / oppgave / ShedLock</text>
+          </g>
+          <path d="M275 1470 V1532" class="edge"/><text x="380" y="1508" class="label">JPA/JDBC</text>
+          <rect x="570" y="1535" width="970" height="115" rx="6" class="topic"/>
+          <text x="585" y="1564" class="name">Kafka · produserer betaling/statistikk, konsumerer status/klage</text>
+          <text x="585" y="1592" class="small">Ut: infotek.utbetaling.v1 · infotek.genie.statistikk.saksbehandling.v1</text>
+          <text x="585" y="1620" class="small">Inn: helved.status.v1 · klage.behandling-events.v1 · eksterne provider-flyter må verifiseres</text>
+          <path d="M500 1440 H535 V1590 H570" class="edge"/>
+          <text x="50" y="1688" class="small">E08–E17, E25–E27. GRU/GRA-betaling stoppes i kode. Ingen identifisert kobling mellom Genie-topicet og infotek-statistikk.</text>
+        </g>
+
+        <g data-flow="selvstendige-apper">
+          <rect x="30" y="1730" width="1540" height="535" rx="10" class="group"/>
+          <text x="50" y="1768" class="heading">E. Selvstendige apper, proxy, monitor og utviklerverktøy</text>
+          <g data-repo="infotek-minimum-kontrollrammeverk" data-workloads="infotek-minimum-kontrollrammeverk">
+            <rect x="50" y="1800" width="450" height="90" rx="6" class="app"/>
+            <text x="65" y="1830" class="name">infotek-minimum-kontrollrammeverk</text>
+            <text x="65" y="1858" class="detail">infotek · GCP · React/API</text>
+            <text x="65" y="1880" class="small">Kontroller / perioder / svar / rapporter</text>
+          </g>
+          <g data-store="postgresql" data-owner="infotek-minimum-kontrollrammeverk">
+            <path d="M50 1960 C50 1936 500 1936 500 1960 V2020 C500 2044 50 2044 50 2020 Z" class="db"/>
+            <path d="M50 1960 C50 1984 500 1984 500 1960" fill="none" stroke="#217956" stroke-width="2"/>
+            <text x="70" y="2000" class="name">PostgreSQL 18 · schema kontroll</text>
+            <text x="70" y="2027" class="small">Appen eier data · JSON-backup og HTML-rapport</text>
+          </g>
+          <path d="M275 1890 V1942" class="edge"/><text x="380" y="1923" class="label">JPA/JDBC</text>
+          <g data-repo="infotekportalen" data-workloads="infotekportalen">
+            <rect x="570" y="1800" width="450" height="90" rx="6" class="app"/>
+            <text x="585" y="1830" class="name">infotekportalen</text>
+            <text x="585" y="1858" class="detail">infotek · GCP · statisk React/Node</text>
+            <text x="585" y="1880" class="small">Lenker i nettleseren, ingen API-aggregering</text>
+          </g>
+          <g data-repo="infotrygd-the-final-countdown" data-workloads="infotrygd-the-final-countdown">
+            <rect x="570" y="1910" width="450" height="90" rx="6" class="app"/>
+            <text x="585" y="1940" class="name">infotrygd-the-final-countdown</text>
+            <text x="585" y="1968" class="detail">infotek · GCP · statisk React/Node</text>
+            <text x="585" y="1990" class="small">Nedtelling i nettleseren · ingen database funnet</text>
+          </g>
+          <g data-repo="infotrygd-feed-proxy-v2" data-workloads="infotrygd-feed-proxy-v2">
+            <rect x="1090" y="1800" width="450" height="90" rx="6" class="app"/>
+            <text x="1105" y="1830" class="name">infotrygd-feed-proxy-v2</text>
+            <text x="1105" y="1858" class="detail">infotrygd · FSS · STS inn / eget Azure-token ut</text>
+            <text x="1105" y="1880" class="small">REST-proxy · ingen database funnet</text>
+          </g>
+          <rect x="1090" y="1945" width="450" height="70" rx="6" class="external"/>
+          <text x="1105" y="1972" class="small">BAKS / FPSAK / sykepenger / yrkesskade</text>
+          <text x="1105" y="1999" class="small">Inst2 / Oppgave · eksterne REST-API-er</text>
+          <path d="M1315 1890 V1945" class="edge"/><text x="1410" y="1923" class="label">REST</text>
+          <g data-repo="infotrygd-replikering" data-workloads="infotrygd-replikering">
+            <rect x="50" y="2110" width="450" height="90" rx="6" class="app"/>
+            <text x="65" y="2140" class="name">infotrygd-replikering</text>
+            <text x="65" y="2168" class="detail">infotrygd · FSS · Oracle-status hvert 30. sekund</text>
+            <text x="65" y="2190" class="small">SQL → Prometheus-lag/status, ikke datakopiering</text>
+          </g>
+          <rect x="570" y="2110" width="450" height="90" rx="6" class="external"/>
+          <text x="585" y="2140" class="name">Oracle-status / Prometheus / Grafana</text>
+          <text x="585" y="2168" class="detail">JDBC-lesing og metrikker</text>
+          <text x="585" y="2190" class="small">Vault monterer credentials hos Oracle-klienter</text>
+          <path d="M500 2155 H570" class="edge"/>
+          <g data-repo="infotek-parent">
+            <rect x="1090" y="2070" width="450" height="130" rx="6" class="tool"/>
+            <text x="1105" y="2100" class="name">infotek-parent · ikke en runtime-app</text>
+            <text x="1105" y="2128" class="detail">Make / Python / repos.yaml / GitHub Actions</text>
+            <text x="1105" y="2156" class="small">Publiserer Maven parent og frontend-config</text>
+            <text x="1105" y="2184" class="small">Ingen scoped appforbrukere identifisert</text>
+          </g>
+          <text x="50" y="2240" class="small">E07, E18–E19, E23–E28. Nais/GitHub Actions gir hosting, images og deployment, ikke en ekstra app-til-app-kjede.</text>
+        </g>
+        <text x="30" y="2300" class="small">Kildeanalyse 09.12.2026 · Se kildebevis E01–E28 i system-arkitektur.md · Runtime og fysisk Oracle-deling er ikke verifisert.</text>
+      </svg>
+    </div>
+
+    <h2>Databaser og eierskap</h2>
+    <p>Ingen direkte tilgang til et annet repos PostgreSQL-database er identifisert. De historiske appene henter
+      JSON-batcher gjennom Exodus og lagrer dem gjennom sine egne importjobber. Dette er ikke direkte
+      Oracle→PostgreSQL-replikering. Databaseschema for pensjon, regnskap, TU og Genie er ikke endelig etablert;
+      <code>public</code> er ikke antatt.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Databaseeierskap">
+      <table>
+        <caption>Konfigurerte databaser, ikke runtime-verifiserte versjoner</caption>
+        <thead><tr><th scope="col">Dataeier</th><th scope="col">Database</th><th scope="col">Innhold og tilgang</th></tr></thead>
+        <tbody>
+          <tr><td>infotek-minimum-kontrollrammeverk</td><td>PostgreSQL 18, schema <code>kontroll</code></td><td>Kontroller, perioder, svar, rapporter og revisjoner. Appen leser og skriver.</td></tr>
+          <tr><td>infotek-statistikk</td><td>PostgreSQL 18, schema <code>statistikk</code></td><td>Månedstall, historikk, årsstatistikk og eierbundne importutkast. Databaseuttrekk bruker API, ikke direkte DB-tilgang.</td></tr>
+          <tr><td>historisk-pensjon</td><td>PostgreSQL 14</td><td>PS/PSH, staging i <code>tmp_import</code>, jobb- og iterator-tilstand.</td></tr>
+          <tr><td>historisk-regnskap</td><td>PostgreSQL 15</td><td>KP/UH, staging og vedvarende jobbtilstand.</td></tr>
+          <tr><td>historisk-tidsbegrenset-uforestonad</td><td>PostgreSQL 16</td><td>T/AF/RR, staging og vedvarende jobbtilstand.</td></tr>
+          <tr><td>genie</td><td>PostgreSQL 18</td><td>Saker, vedtak, betalinger, brev, oppgaver, hendelser, notater og ShedLock.</td></tr>
+          <tr><td>Eksterne Oracle-kilder, eier må avklares</td><td>Oracle, schema per workload</td><td>Databaseuttrekk, brukeroppslag, hentsaksliste, replikeringsmonitor og de to Exodus-workloadene leser Oracle. Fysisk deling: <strong>NEEDS VERIFICATION</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Viktige dataflyter</h2>
+    <ol>
+      <li><strong>Statistikkimport:</strong> viste aggregater → databaseuttrekk-BFF → OBO →
+        <code>POST /api/importutkast</code> → utkast hos statistikk → brukerens separate lagring.
+        Integrasjonen er implementert og flaggstyrt, men produksjonskjøring er ikke bekreftet.</li>
+      <li><strong>Historisk import:</strong> pensjon/regnskap/TU-jobb → REST/client_credentials til Exodus →
+        tabelltilgang og Oracle-lesing → JSON-batch → appens <code>tmp_import</code> og domeneimport.
+        Jobbkøen poller hvert 30. sekund; fullimport starter ikke nødvendigvis ved hver polling.</li>
+      <li><strong>Personinnsyn:</strong> egen brukerflate → backend → gruppe-/personkontroll →
+        Oracle eller appens PostgreSQL. PDL brukes for persondata; regnskap bruker også EREG.
+        Hentsaksliste har et eget systemløp for <code>api_gosys</code>.</li>
+      <li><strong>Genie:</strong> saksbehandling → egen database og dokument-/oppgavetjenester.
+        Brev går til egen pdfgen-workload. Kabal-oversendelse bruker REST, mens klage- og betalingsstatus bruker Kafka.
+        GRU/GRA-betaling stoppes i analysert kode inntil kontrakt er avklart.</li>
+      <li><strong>Feed og monitor:</strong> feed-proxy validerer STS og henter sitt eget Azure client_credentials-token.
+        Replikeringsmonitoren leser status og eksponerer metrikker; ingen replikeringsmotor er identifisert.</li>
+    </ol>
+
+    <h2>Kafka i Genie</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Kafka-integrasjoner">
+      <table>
+        <thead><tr><th scope="col">Topic</th><th scope="col">Genies rolle</th><th scope="col">Avgrensning</th></tr></thead>
+        <tbody>
+          <tr><td><code>infotek.utbetaling.v1</code></td><td>Produserer</td><td>Helved-appene abetal og peisschtappern har lese-ACL. Utført ekstern betalingsflyt er ikke bekreftet.</td></tr>
+          <tr><td><code>helved.status.v1</code></td><td>Konsumerer</td><td>Fagsystem-filter. Ekstern statusprodusent må verifiseres.</td></tr>
+          <tr><td><code>klage.behandling-events.v1</code></td><td>Konsumerer</td><td>Kildefilter. Ekstern Kabal-produksjon må verifiseres.</td></tr>
+          <tr><td><code>infotek.genie.statistikk.saksbehandling.v1</code></td><td>Produserer</td><td>Ingen downstream-konsument funnet blant de 15 repoene. Ingen kildebekreftet kobling til infotek-statistikk.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Plattform og grenser</h2>
+    <p>Nais Applications i GCP/FSS og GitHub Actions/Docker definerer deployment.
+      Wonderwall/Entra beskytter konfigurerte GCP-innganger. Backendene har egne tilgangskontroller.
+      OBO bevarer brukerkontekst; historiske importjobber bruker maskinidentitet.
+      Vault monterer Oracle-credentials hos workloadene. Portalens lenker er nettlesernavigasjon,
+      ikke server-til-server-kall.</p>
+    <p><code>infotek-parent</code> tilbyr utviklerverktøy og publiserer byggkonfigurasjon til GitHub Packages.
+      Ingen deklarerte forbrukere av parent-POM/frontend-config er identifisert i de 14 apprepoene.
+      Brukeroppslags <code>common</code> og Genies <code>libs</code> er interne byggmoduler, ikke egne tjenester.
+      Like teknologier eller databaseoppsett er ikke tegnet som appavhengigheter.</p>
+
+    <h2>Kildebevis og forhold som må verifiseres</h2>
+    <p>Dette er Confluence-utgaven av
+      <a href="../arkitektur/system-arkitektur.md">systemarkitekturen med fil- og linjehenvisninger</a>.
+      Se også <a href="../arkitektur/repository-inventory.md">inventar og analyserte branches/HEAD</a>
+      og <a href="../arkitektur/system-arkitektur.mmd">Mermaid-originalen</a>.
+      Relative lenker fungerer fra denne lokale filen, men må erstattes med publiserte lenker eller vedlegg i Confluence.</p>
+    <table>
+      <thead><tr><th scope="col">Del av diagrammet</th><th scope="col">Bevis i systemarkitekturen</th></tr></thead>
+      <tbody>
+        <tr><td>A. Databaseuttrekk/statistikk</td><td>E01–E03, E06–E07: frontend-kall, OBO-klienter, importcontroller, eierkontroll, datasource og migrasjoner.</td></tr>
+        <tr><td>B. Bruker-/saksinnsyn</td><td>E04, E06, E14–E15, E21: BFF-kall, Oracle, PDL, persontilgang og konfigurert facade-konsument.</td></tr>
+        <tr><td>C. Historiske data</td><td>E05–E07, E20, E22, E25: tre Exodus-klienter, faktiske jobbkall/staging, egne databaser, helt-variant og schedulere.</td></tr>
+        <tr><td>D. Genie</td><td>E08–E17, E25–E27: pdfgen, Kabal, Kafka-producer/consumer, eksterne klienter, scheduler og interne biblioteker.</td></tr>
+        <tr><td>E. Selvstendige apper/verktøy</td><td>E07, E18–E19, E23–E28: dataeierskap, metrikker, parent-publisering, STS/Azure-proxy og deployment.</td></tr>
+      </tbody>
+    </table>
+    <p class="notice">Må verifiseres mot miljøet: aktive images og deployversjoner, fysisk Oracle-topologi,
+      PostgreSQL-runtime/schema, statistikkimportens flagg og OBO, historiske importjobber og TU→Exodus-egress,
+      eksterne Kafka-produsenter/ACLer, Genie-provideravtaler og audit-destinasjoner.
+      En allowlist eller URL alene beviser ikke at en integrasjon er aktiv.
+      Enkelte discovery-resultater var innholdsbegrenset og inngår ikke som bevis.</p>
+    <p>Teamets miljøoversikt: <a href="https://console.nav.cloud.nais.io/team/infotek">Nais Console for Infotek</a>.
+      Repoer: <a href="https://github.com/navikt/infotek-parent">navikt/infotek-parent</a>.
+      Ingen applikasjonskode er endret for denne dokumentasjonen.</p>
+  </main>
+  <script>
+    const diagram = document.getElementById("architecture");
+    const status = document.getElementById("export-status");
+    const pngButton = document.getElementById("download-png");
+    const svgButton = document.getElementById("download-svg");
+
+    function svgBlob() {
+      return new Blob([new XMLSerializer().serializeToString(diagram)], { type: "image/svg+xml;charset=utf-8" });
+    }
+
+    function download(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    }
+
+    svgButton.addEventListener("click", () => {
+      try {
+        download(svgBlob(), "infotek-systemarkitektur.svg");
+        status.textContent = "SVG-nedlasting startet.";
+      } catch (error) {
+        console.error("Kunne ikke eksportere systemarkitekturen til SVG.", error);
+        status.textContent = "SVG kunne ikke lastes ned. Prøv en annen nettleser.";
+      }
+    });
+
+    pngButton.addEventListener("click", async () => {
+      pngButton.disabled = true;
+      status.textContent = "Lager PNG lokalt i nettleseren …";
+      let url;
+      try {
+        url = URL.createObjectURL(svgBlob());
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("Nettleseren kunne ikke lese SVG-diagrammet."));
+          image.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = diagram.viewBox.baseVal.width * 2;
+        canvas.height = diagram.viewBox.baseVal.height * 2;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Nettleseren kunne ikke opprette en tegneflate.");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob((result) => {
+            if (result) resolve(result);
+            else reject(new Error("Nettleseren kunne ikke kode PNG-bildet."));
+          }, "image/png");
+        });
+        download(blob, "infotek-systemarkitektur.png");
+        status.textContent = "PNG-nedlasting startet. Sett inn bildet som vedlegg i Confluence.";
+      } catch (error) {
+        console.error("Kunne ikke eksportere systemarkitekturen til PNG.", error);
+        status.textContent = "PNG kunne ikke lages. Prøv en annen nettleser, eller last ned SVG.";
+      } finally {
+        if (url) URL.revokeObjectURL(url);
+        pngButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

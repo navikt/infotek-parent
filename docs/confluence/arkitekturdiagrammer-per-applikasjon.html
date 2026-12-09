@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Infotek: arkitekturdiagrammer per applikasjon</title>
+    <style>
+      body {
+        margin: 0;
+        color: #172B4D;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+
+      h1 { border-bottom: 2px solid #DFE1E6; padding-bottom: 8px; }
+      h2 { border-bottom: 1px solid #DFE1E6; padding-bottom: 6px; margin-top: 32px; }
+      h3 { margin-top: 28px; }
+      p { margin: 12px 0; }
+      a { color: #0052CC; }
+      pre {
+        font-family: Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 10pt;
+        line-height: 1.5;
+        white-space: pre;
+        overflow-x: auto;
+        background: #F4F5F7;
+        border: 1px solid #DFE1E6;
+        padding: 16px;
+        margin: 16px 0;
+        tab-size: 2;
+      }
+      button { background: #0052CC; color: #fff; border: 0; border-radius: 3px; padding: 8px 12px; font: inherit; cursor: pointer; }
+      .instructions { background: #F4F5F7; border-left: 5px solid #0052CC; padding: 12px 16px; margin: 24px 0; }
+      .meta, .source { color: #505F79; font-size: 0.9em; }
+
+      @media print {
+        .instructions { display: none; }
+        pre { overflow-x: visible; font-size: 8pt; break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="instructions">
+      <p>Flere README-lignende tekstdiagrammer i én HTML-fil, uten tabeller,
+      eksterne diagramtjenester eller behov for en Mermaid-makro.</p>
+      <p>Velg «Kopier til Confluence» og lim inn med Cmd+V eller Ctrl+V.
+      Hvis Confluence endrer diagrammenes mellomrom eller skrifttype, lim
+      diagramteksten inn i en kodeblokk med fast tegnbredde. Alle interne
+      lenker bruker fullstendige Confluence-adresser
+      med ankre til overskriftene på den publiserte siden. Da blir de
+      ikke til localhost-lenker ved kopiering. Hvis sidens adresse,
+      tittel eller overskrifter endres, må lenkene oppdateres.</p>
+      <button type="button" id="copy-overview">Kopier til Confluence</button>
+      <p id="copy-status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <main id="overview">
+      <h1>Infotek: arkitekturdiagrammer per applikasjon</h1>
+      <p class="meta">README-grunnlag lest <time datetime="2026-12-08">8. desember 2026</time>.</p>
+      <p>Diagrammene dekker 18 applikasjoner fra alle de 14 repoene med
+      <code>managed: true</code> i
+      <a href="https://github.com/navikt/infotek-parent/blob/main/repos.yaml">repos.yaml</a>,
+      fordelt på namespace infotek, infotrygd og historisk. Flere workloads
+      kan komme fra samme repo.</p>
+      <p>Eksisterende README-diagrammer er forenklet til tekst. Der README
+      mangler diagram, er skissen laget fra beskrivelsen. Manglende detaljer
+      og uavklarte integrasjoner er merket, ikke fylt inn fra antakelser.
+      Dette er dokumentert arkitektur, ikke bekreftet driftsstatus.</p>
+      <p><code>--&gt;</code> viser retningen på kall, levering eller handlingen
+      som står ved pilen. <code>..&gt;</code> markerer en uavklart kobling.
+      Retursvar er vanligvis utelatt. Navngitte apper som gjentas i ulike
+      diagrammer viser samme app. PostgreSQL-boksene viser appenes egne
+      databaser, ikke én felles database.</p>
+
+      <nav aria-label="Innhold">
+        <h2 id="innhold">Innhold</h2>
+        <ul>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-1.Samletarkitektur">1. Samlet arkitektur</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.Namespaceinfotek">2. Namespace infotek</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.Namespaceinfotrygd">3. Namespace infotrygd</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.Namespacehistorisk">4. Namespace historisk</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="Arkitekturdiagrammerperapplikasjon-1.Samletarkitektur">1. Samlet arkitektur</h2>
+      <p>Skissen samler de viktigste README-beskrevne løpene. Felles
+      innlogging og støttetjenester er utdypet under hver app.</p>
+      <pre aria-label="Samlet arkitektur fordelt på de tre namespacene">NAMESPACE INFOTEK
+=================
+[Nettleser] --&gt; [infotekportalen] --&gt; lenke til valgt målapp
+[Nettleser] --&gt; [infotrygd-the-final-countdown] (beregner tid lokalt)
+
+[Nettleser] --&gt; [infotek-minimum-kontrollrammeverk] --&gt; [PostgreSQL]
+[Nettleser] --&gt; [infotek-statistikk] --&gt; [PostgreSQL]
+                       ^
+                       : importutkast, integrasjonsstatus må avklares
+                       :
+NAMESPACE INFOTRYGD     :
+==================     :
+[Nettleser] --&gt; [infotrygd-databaseuttrekk-frontend / BFF]
+                       |
+                       | OBO-token
+                       v
+               [infotrygd-databaseuttrekk-backend] --&gt; [Oracle]
+
+[Nettleser] --&gt; [infotrygd-brukeroppslag-frontend / BFF]
+                       |
+                       v
+               [infotrygd-brukeroppslag-backend] --&gt; [Oracle]
+
+[Gosys] --&gt; [sak-rest-facade] --&gt; [infotrygd-hentsaksliste-backend]
+                                              |
+                                              +--&gt; [Oracle / PDL]
+
+[Infotrygd] --&gt; [infotrygd-feed-proxy-v2] --&gt; [Feeder / Inst2 / Oppgave]
+[infotrygd-replikering] --&gt; leser [Oracle] og eksponerer metrikker
+
+NAMESPACE HISTORISK
+==================
+[Nettleser] --&gt; [historisk-pensjon] --&gt; [PostgreSQL]
+[Nettleser] --&gt; [historisk-regnskap] --&gt; [PostgreSQL]
+                       |
+                       +--&gt; [historisk-exodus] --&gt; [Oracle]
+
+[Nettleser] --&gt; [historisk-tidsbegrenset-uforestonad]
+                       |
+                       +--&gt; [Tilgangsmaskin]
+
+[historisk-helt-infotrygd, ekstern konsument]
+                       |
+                       +--&gt; [historisk-exodus-helt] --&gt; [Oracle]
+
+GENIE (NAMESPACE INFOTEK)
+========================
+[Nettleser] --&gt; [genie] --+--&gt; [PostgreSQL]
+                        +--&gt; [genie-pdfgen] --&gt; PDF tilbake til Genie
+                        +--&gt; [Person-, tilgangs- og dokumentklienter]
+                        +..&gt; [Helved / Kabal / statistikkmottaker]
+                              Avtaler og deler av flyten er uavklart</pre>
+      <p>Exodus sin README beskriver generelt at klientapper henter
+      Oracle-uttrekk og lagrer dem i egen PostgreSQL. Ikke alle klientenes
+      README-er beskriver importløpet. Derfor tegnes ikke en Exodus-kobling
+      til hver historisk app uten en slik beskrivelse. Diagrammet for
+      tidsbegrenset uførestønad viser bare lagene og kontrollene som
+      README-en faktisk forklarer.</p>
+      <p>Databaseuttrekk sin README beskriver avsenderflyten til statistikk,
+      mens statistikk sin README fortsatt omtaler overføringen som
+      uferdig. Koblingen er derfor markert som uavklart her. Ingen av
+      beskrivelsene beviser at overføringen fungerer i produksjon.</p>
+
+      <h2 id="Arkitekturdiagrammerperapplikasjon-2.Namespaceinfotek">2. Namespace infotek</h2>
+      <ul>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.1infotek-minimum-kontrollrammeverk">infotek-minimum-kontrollrammeverk</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.2infotekportalen">infotekportalen</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.3infotek-statistikk">infotek-statistikk</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.4infotrygd-the-final-countdown">infotrygd-the-final-countdown</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.5genie">genie</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.6genie-pdfgen">genie-pdfgen</a></li>
+      </ul>
+
+      <section aria-labelledby="diagram-kontrollrammeverk">
+        <h3 id="diagram-kontrollrammeverk">2.1 infotek-minimum-kontrollrammeverk</h3>
+        <p>Følger opp kontrollkrav, periodebesvarelser og rapportarkiv.
+        Skissen er laget fra README-ens arkitektur- og innloggingsbeskrivelse.</p>
+        <pre aria-label="Arkitektur for infotek-minimum-kontrollrammeverk">[Nav-ansatt i nettleser]
+           |
+           v
+[Wonderwall / Entra ID]
+           | token
+           v
++-----------------------------------------------------+
+| infotek-minimum-kontrollrammeverk                   |
+| Spring Boot / Kotlin                                |
+| +-- React / TypeScript / Aksel pakket i samme JAR   |
+| +-- REST: krav, perioder og rapporter               |
+| +-- Tokenvalidering og leser-/redaktørkontroll      |
++-----------------------------------------------------+
+           | JPA / Flyway
+           v
+[PostgreSQL: krav, besvarelser og HTML-rapporter]
+
+[Autentisert ansatt] --&gt; lese
+[Drift-gruppen]      --&gt; endre, importere og lage rapporter</pre>
+        <p>En ny database er tom frem til kravgrunnlaget lastes inn manuelt.
+        Rapportarkivet inneholder øyeblikksbilder, ikke elektroniske signaturer.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotek-minimum-kontrollrammeverk/blob/main/README.md#teknologi-og-arkitektur">README: teknologi og arkitektur</a>,
+        <a href="https://github.com/navikt/infotek-minimum-kontrollrammeverk/blob/main/README.md#innlogging-og-nais">innlogging og Nais</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-portalen">
+        <h3 id="diagram-portalen">2.2 infotekportalen</h3>
+        <p>En intern lenkeportal. Den formidler ikke brukerdata eller
+        innlogging til målappene. Skissen er laget fra README-beskrivelsen.</p>
+        <pre aria-label="Arkitektur og navigasjon for infotekportalen">BYGG
+[src/applications.ts: miljøspesifikke lenker]
+           |
+           v
+[Vite bygger React / TypeScript / Aksel]
+           |
+           v
+[Node.js-server leverer statiske filer]
+           |
+           v
+[Nettleser viser portalkort]
+           |
+           | brukeren følger en lenke
+           v
+[Målappens egen innlogging og tilgangskontroll]
+
+Ingen serverkall fra portalen til målappene.
+Ingen fagdatabase, persondataoppslag eller klikksporing.</pre>
+        <p>README beskriver dev-oppsett med gjenstående driftsavklaringer.
+        Den beskriver ingen prod-pipeline.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotekportalen/blob/main/README.md">README</a>,
+        <a href="https://github.com/navikt/infotekportalen/blob/main/README.md#tilgang-og-personvern">tilgang og personvern</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-statistikk">
+        <h3 id="diagram-statistikk">2.3 infotek-statistikk</h3>
+        <p>Månedlig saksstatistikk og trender. Første skisse forenkler
+        arkitekturdiagrammet i README; andre viser grensen rundt importutkast.</p>
+        <pre aria-label="Arkitektur for infotek-statistikk">[Nettleser]
+     |
+     v
+[Wonderwall / Entra ID]
+     | Bearer-token
+     v
++---------------------------------------------------+
+| infotek-statistikk: Spring Boot / Kotlin          |
+| +-- Serverer React SPA fra JAR                    |
+| +-- Lesing for autentiserte Nav-ansatte           |
+| +-- Skriving krever drift-rolle                   |
++---------------------------------------------------+
+     |
+     v
+[PostgreSQL: månedstall, historikk og importutkast]</pre>
+        <pre aria-label="Importutkast er adskilt fra endelige månedstall">[Databaseuttrekk-BFF]
+     :
+     : avsenderflyt beskrevet, samlet integrasjon ikke bekreftet
+     v
+[POST /api/importutkast]
+     |
+     v
+[Midlertidig utkast: eierkontroll og utløp]
+
+IKKE DET SAMME SOM
+[Endelig lagring av månedstall]
+
+Et utkast endrer ikke månedstall eller historikk.
+Statistikkappen leser ikke Oracle direkte.</pre>
+        <p>README-ene er ikke samstemte om hvor langt overføringen er
+        kommet. Statistikk sin README oppgir gjenstående arbeid på
+        avsender, OBO og brukerflate. Flyten er derfor ikke tegnet som en
+        ferdig produksjonsintegrasjon.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotek-statistikk/blob/main/README.md#arkitektur">README: arkitektur</a>,
+        <a href="https://github.com/navikt/infotek-statistikk/blob/main/README.md#importutkast--backend-mottaker">importutkast</a>,
+        <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#overføring-til-statistikk-i-prod">avsenderens beskrivelse</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-countdown">
+        <h3 id="diagram-countdown">2.4 infotrygd-the-final-countdown</h3>
+        <p>En frontend som beregner gjenstående tid til utfasing av
+        Infotrygd. Skissen er laget fra README-beskrivelsen.</p>
+        <pre aria-label="Arkitektur for infotrygd-the-final-countdown">[React / JavaScript / Aksel]
+             |
+             | Vite-bygg
+             v
+[Node.js-server: statiske filer]
+             |
+             v
+[Nettleser]
+  +-- Mål: 31.12.2028 kl. 23:59:59
+  +-- Beregner dager, timer, minutter og sekunder
+  +-- Oppdaterer hvert sekund
+
+Ingen faglig backend, database eller eksternt dataoppslag.</pre>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-the-final-countdown/blob/main/README.md">README</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-genie">
+        <h3 id="diagram-genie">2.5 genie</h3>
+        <p>Saksbehandling med vedtak, attestering og brev. Skissene bygger
+        på README-ens moduloversikt, saksflyt og integrasjonsavklaringer.</p>
+        <pre aria-label="Genies komponenter og integrasjonsgrenser">[Saksbehandler / attestant i nettleser]
+                     |
+                     v
+          [Wonderwall / Entra ID]
+                     |
+                     v
++-----------------------------------------------------+
+| genie                                               |
+| React / Aksel + Spring Boot / Kotlin                |
+| Egne rolle-, tema-, enhets- og personkontroller     |
++-----------------------------------------------------+
+   |
+   +--&gt; [PostgreSQL: saker, vedtak og historikk]
+   +--&gt; [genie-pdfgen: brev-PDF]
+   |
+   +--&gt; [Klienter via Texas / tokenstøtte]
+           +-- PDL / Tilgangsmaskin / Entra Proxy / EREG
+           +-- Oppgave / Dokarkiv / Dokdist / SAF
+           +..&gt; Tilbydertilgang og flere avtaler må avklares
+
+En implementert klient er ikke bevis på godkjent tilbydertilgang.</pre>
+        <pre aria-label="Genies saksflyt og uavklarte hendelsesintegrasjoner">[Opprette sak] --&gt; [Behandle] --&gt; [Attestere] --&gt; [Vedtak]
+
+[genie] --&gt; [genie-pdfgen] --&gt; PDF tilbake til Genie
+[genie] --&gt; [Dokarkiv / Dokdist: klientstøtte for brevflyt]
+
+INTEGRASJONER MED UAVKLARTE KONTRAKTER
+[genie] ..&gt; [infotek.utbetaling.v1] ..&gt; [Helved]
+[genie] &lt;.. [helved.status.v1]      &lt;.. [Helved]
+
+[genie] ..&gt; [Kabal HTTP API]
+[genie] &lt;.. [klage.behandling-events.v1]
+
+[genie] ..&gt; [infotek.genie.statistikk.saksbehandling.v1]
+                ..&gt; [Statistikkmottaker må avklares]</pre>
+        <p>Betalings- og klagekoder er uavklart for flere ytelser. README
+        beskriver eksplisitte feil før ugyldige eksterne kall. Den arvede
+        Infotrygd-klienten brukes ikke av dagens sakshistorikk og er
+        derfor ikke tegnet som en aktiv kobling. Produksjon krever egen avklaring.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/genie/blob/main/README.md#arkitektur">README: arkitektur</a>,
+        <a href="https://github.com/navikt/genie/blob/main/README.md#integrasjonsavklaringer">integrasjonsavklaringer</a>,
+        <a href="https://github.com/navikt/genie/blob/main/README.md#kafka-topics">Kafka-topics</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-pdfgen">
+        <h3 id="diagram-pdfgen">2.6 genie-pdfgen</h3>
+        <p>En egen workload fra Genie-repoet. Skissen er laget fra
+        README-ens beskrivelse av pdfgen og dev-leveransen.</p>
+        <pre aria-label="Brev-PDF fra genie-pdfgen">[Genie: brevgrunnlag]
+          |
+          | internt HTTP-kall
+          v
++---------------------------------------------+
+| genie-pdfgen                                |
+| Eget image fra genie/pdfgen/                |
+| Maler, ressurser og fonter følger imaget    |
++---------------------------------------------+
+          |
+          | generert PDF
+          v
+[Genie: videre brevbehandling]
+          |
+          +--&gt; [Dokarkiv / distribusjonsklienter]
+
+Pdfgen er ikke selv en journalførings- eller distribusjonstjeneste.
+Ingen egen sluttbrukerflate.</pre>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/genie/blob/main/README.md#ci-og-deploy-til-dev">README: pdfgen-deploy</a>,
+        <a href="https://github.com/navikt/genie/blob/main/README.md#integrasjonsavklaringer">integrasjonsavklaringer</a>.</p>
+      </section>
+
+      <h2 id="Arkitekturdiagrammerperapplikasjon-3.Namespaceinfotrygd">3. Namespace infotrygd</h2>
+      <ul>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.1infotrygd-brukeroppslag-backend">infotrygd-brukeroppslag-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.2infotrygd-brukeroppslag-frontend">infotrygd-brukeroppslag-frontend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.3infotrygd-feed-proxy-v2">infotrygd-feed-proxy-v2</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.4infotrygd-hentsaksliste-backend">infotrygd-hentsaksliste-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.5infotrygd-replikering">infotrygd-replikering</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.6infotrygd-databaseuttrekk-backend">infotrygd-databaseuttrekk-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.7infotrygd-databaseuttrekk-frontend">infotrygd-databaseuttrekk-frontend</a></li>
+      </ul>
+
+      <section aria-labelledby="diagram-brukeroppslag-backend">
+        <h3 id="diagram-brukeroppslag-backend">3.1 infotrygd-brukeroppslag-backend</h3>
+        <p>Backend for historiske brukeroppslag. Skissen er laget fra
+        README-ens komponent- og teknologibeskrivelse, ikke et eksisterende diagram.</p>
+        <pre aria-label="Backend for Infotrygd brukeroppslag">[infotrygd-brukeroppslag-frontend / BFF]
+                    |
+                    v
++----------------------------------------------------+
+| infotrygd-brukeroppslag-backend                    |
+| Spring Boot / Kotlin                               |
+| Historiske brukeroppslag                           |
++----------------------------------------------------+
+          |                         |
+          | data                    | kontroll av ansattilgang
+          v                         v
+      [Oracle]          [populasjonstilgangskontroll]
+
+Innlogging i løsningen: Wonderwall / Entra ID.
+README omtaler også utvikling mot PDL.</pre>
+        <p>README beskriver ikke alle interne kall eller plasseringen av
+        hver tilgangssjekk. PDL og andre koblinger er derfor ikke lagt inn
+        som en mer detaljert kallkjede.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/README.md">README: komponenter og teknologier</a>,
+        <a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/README.md#utvikling-mot-pdl">PDL-utvikling</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-brukeroppslag-frontend">
+        <h3 id="diagram-brukeroppslag-frontend">3.2 infotrygd-brukeroppslag-frontend</h3>
+        <p>React-brukerflate med egen Spring Boot-BFF. Begge delene kommer
+        fra brukeroppslag-repoet. Skissen er utledet fra README-beskrivelsen.</p>
+        <pre aria-label="Brukerflate og BFF for Infotrygd brukeroppslag">[Saksbehandler i nettleser]
+              |
+              v
+    [Wonderwall / Entra ID]
+              |
+              v
++---------------------------------------------+
+| infotrygd-brukeroppslag-frontend            |
+| React / TypeScript / Vite                   |
+| Spring Boot / Kotlin BFF                    |
++---------------------------------------------+
+              |
+              | kall til backend
+              v
+[infotrygd-brukeroppslag-backend]
+              |
+              v
+          [Oracle]</pre>
+        <p>README deler løsningen i frontend, BFF og backend. Diagrammet
+        viser ikke at nettleseren kobler direkte til Oracle.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/README.md">README</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-feed">
+        <h3 id="diagram-feed">3.3 infotrygd-feed-proxy-v2</h3>
+        <p>Forenklet fra README-ens boksdiagram og sekvensdiagrammer.
+        Proxyen behandler kall; eventuell polling styres av Infotrygd-klienten.</p>
+        <pre aria-label="Infotrygd feed-proxy med STS inn og Azure-token ut">[Infotrygd-klient] --&gt; [STS: utsteder klientens token]
+        |
+        | GET / POST til /api/* med STS-token
+        v
++----------------------------------------------------+
+| infotrygd-feed-proxy-v2                            |
+| Validerer STS-token                                |
+| Henter eller gjenbruker eget Azure CC-token        |
++----------------------------------------------------+
+        |                              |
+        | client credentials           | Azure-token
+        v                              v
+    [Entra ID]            [BAKS / FPSAK / sykepenger / yrkesskade]
+                          [Inst2: oppslag og hendelsesfeed]
+                          [Oppgave: opprette / ferdigstille]
+
+Svar går tilbake til Infotrygd-klienten.
+Ingen database og ingen scheduler i proxyen.</pre>
+        <p>STS-tokenet sendes ikke videre og byttes ikke til Azure-token.
+        Proxyen bruker egne klientcredentials. Innkommende POST kan bli
+        til søk, oppretting eller PATCH hos mottakeren.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-feed-proxy-v2/blob/main/README.md#eksterne-api-kall">README: diagrammer og API-flyt</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-hentsaksliste">
+        <h3 id="diagram-hentsaksliste">3.4 infotrygd-hentsaksliste-backend</h3>
+        <p>Forenklet fra README-ens arkitekturskisse og dataflyt. Den
+        detaljerte rollebeskrivelsen skiller mellom person- og systemkall.</p>
+        <pre aria-label="Saksliste fra Gosys via facade til Infotrygd">[Saksbehandler i Gosys]
+             |
+             v
+[infotrygd-sak-rest-facade, namespace isa]
+             | Azure-token
+             v
++-----------------------------------------------------+
+| infotrygd-hentsaksliste-backend                     |
+| POST /api/innsyn/saksliste                          |
+| Tokenvalidering                                     |
++-----------------------------------------------------+
+             |
+             +-- Brukerkall: Gosys-gruppe
+             |       |
+             |       v
+             |   [Tilgangsmaskin: personkontroll]
+             |
+             +-- Systemkall: api_gosys
+                     |
+                     +-- Personkontrollen hoppes over
+
+[Godkjent kall] --+--&gt; [PDL: persondata]
+                 +--&gt; [Oracle: saksliste og kodeverk]
+                 +--&gt; [Samlet svar tilbake til Gosys]
+
+[Vault] --&gt; databasecredentials til backend</pre>
+        <p>Tilgangsgrenen er viktig: det generelle diagrammet i README
+        viser personkontroll, men rolleavsnittet presiserer unntaket for
+        systemrollen <code>api_gosys</code>.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-hentsaksliste/blob/main/README.md#arkitekturskisse">README: arkitekturskisse</a>,
+        <a href="https://github.com/navikt/infotrygd-hentsaksliste/blob/main/README.md#dataflyt-for-innsyn">dataflyt for innsyn</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-replikering">
+        <h3 id="diagram-replikering">3.5 infotrygd-replikering</h3>
+        <p>Overvåker replikeringsforsinkelse. Appen flytter ikke selv
+        data mellom databasene. Skissen er laget fra README-ens overvåkingsbeskrivelse.</p>
+        <pre aria-label="Måling og varsling av replikeringsforsinkelse">[Oracle: replikering_status, READY = true]
+                     |
+                     | liste over aktive tabeller
+                     v
+         [infotrygd-replikering]
+                     |
+                     +--&gt; [Oracle: max(OPPDATERT) per tabell]
+                     +--&gt; [Oracle: current_timestamp]
+                     |
+                     | beregner forsinkelse
+                     v
+         [/actuator/prometheus]
+                     |
+                     | Prometheus henter metrikker
+                     v
+         [Grafana / varslingsregler]
+
+30 sekunders pause mellom oppdateringene.
+Lesefeil eller manglende grunnlag gir NaN, ikke null forsinkelse.</pre>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotrygd-replikering/blob/master/README.md#overvåking">README: overvåking</a>,
+        <a href="https://github.com/navikt/infotrygd-replikering/blob/master/README.md#drift">drift og varsling</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-databaseuttrekk-backend">
+        <h3 id="diagram-databaseuttrekk-backend">3.6 infotrygd-databaseuttrekk-backend</h3>
+        <p>Backend-delen av produksjonsdiagrammet i README.
+        Repoet heter <code>infotek-databaseuttrekk</code>.</p>
+        <pre aria-label="Databaseuttrekk-backend i produksjon">GCP                                  FSS
+[Databaseuttrekk-frontend / BFF]
+             |
+             | OBO-token
+             v
+                     +-----------------------------------+
+                     | infotrygd-databaseuttrekk-backend |
+                     | Spring Boot / Kotlin              |
+                     | Eget audience og drift-gruppe     |
+                     +-----------------------------------+
+                                  |
+                                  +--&gt; [Oracle: aggregert statistikk]
+                                  +--&gt; [Audit: tilgangshendelser]
+
+                     [Vault] --&gt; Oracle-credentials ved oppstart
+
+DEV / LOKALT
+[Backend med mock-repositories / lokale H2-data]
+Ingen Oracle-tilkobling i lokal profil.</pre>
+        <p>Oracle-tilgangen er skrivebeskyttet. BFF og backend validerer
+        token ved hver sin tillitsgrense.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#arkitektur">README: arkitekturdiagram</a>,
+        <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#dev-miljø-med-mockdata">dev med mockdata</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-databaseuttrekk-frontend">
+        <h3 id="diagram-databaseuttrekk-frontend">3.7 infotrygd-databaseuttrekk-frontend</h3>
+        <p>Frontend og BFF er én deploybar app. Skissen forenkler
+        README-ens produksjonsdiagram og overføringsbeskrivelse.</p>
+        <pre aria-label="Databaseuttrekk-frontend og BFF i GCP">[Nav-ansatt i nettleser]
+             |
+             v
+   [Wonderwall / Entra ID]
+             |
+             v
++---------------------------------------------------+
+| infotrygd-databaseuttrekk-frontend                |
+| React / TypeScript / Aksel i Spring Boot-BFF      |
+| Tokenvalidering og drift-gruppe                   |
++---------------------------------------------------+
+             |
+             +--&gt; [Backend i FSS] --&gt; [Oracle: statistikk]
+             |
+             +..&gt; [infotek-statistikk: importutkast]
+                        |
+                        +..&gt; Brukeren velger måned og bekrefter
+
+Uttrekk fungerer uavhengig av flagget for statistikkoverføring.
+Integrasjonen til statistikk er ikke bekreftet på tvers av README-ene.</pre>
+        <p>README beskriver OBO-kall og en funksjonsstyrt overføring.
+        En konfigurert prod-verdi beviser ikke at funksjonen kjører eller
+        er verifisert i prod. Se også mottakerens
+        <a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.3infotek-statistikk">importutkastdiagram</a>.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#arkitektur">README: arkitektur</a>,
+        <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#overføring-til-statistikk-i-prod">overføring til statistikk</a>.</p>
+      </section>
+
+      <h2 id="Arkitekturdiagrammerperapplikasjon-4.Namespacehistorisk">4. Namespace historisk</h2>
+      <ul>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.1historisk-exodus">historisk-exodus</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.2historisk-exodus-helt">historisk-exodus-helt</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.3historisk-pensjon">historisk-pensjon</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.4historisk-regnskap">historisk-regnskap</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.5historisk-tidsbegrenset-uforestonad">historisk-tidsbegrenset-uforestonad</a></li>
+      </ul>
+
+      <section aria-labelledby="diagram-exodus">
+        <h3 id="diagram-exodus">4.1 historisk-exodus</h3>
+        <p>Tilstandsløs Oracle-gateway. Skissene forenkler README-ens
+        C4-deploymentdiagram og sekvensdiagram for klientreplikering.</p>
+        <pre aria-label="Exodus mellom GCP-klient og Oracle i FSS">GCP                                     FSS
++--------------------------+            +--------------------------+
+| Klientapp                |  REST/JSON | historisk-exodus         |
+| henter uttrekk           | ----------&gt;| leser rader fra Oracle   |
+| lagrer rader og iterator |&lt;-----------| returnerer ny iterator   |
++--------------------------+            +--------------------------+
+           |                                         |
+           v                                         v
+     [PostgreSQL]                                 [Oracle]
+
+PostgreSQL tilhører klientappen, ikke Exodus.
+Replikeringsposisjonen lagres hos klienten.</pre>
+        <pre aria-label="En replikeringsrunde gjennom Exodus">[Klientapp]
+   |
+   +--&gt; [PostgreSQL: start transaksjon og lås iterator]
+   |
+   +--&gt; [Exodus: POST /api/hentUttrekk]
+   |          |
+   |          +--&gt; [Oracle: kontroller baseline og les rader]
+   |          |
+   |    &lt;-----+ rader og ny iterator
+   |
+   +--&gt; [PostgreSQL: lagre rader og iterator, commit]
+
+Ny baseline: Exodus svarer 409; klienten markerer ny baseline.
+Annen feil: klienten avbryter transaksjonen og prøver senere.</pre>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/README.md#arkitektur">README: C4-diagram</a>,
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/README.md#interaksjon-med-klientapplikasjon">sekvensdiagram</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-exodus-helt">
+        <h3 id="diagram-exodus-helt">4.2 historisk-exodus-helt</h3>
+        <p>En egen Exodus-variant fra samme forvaltede repo. Felles
+        arkitektur er beskrevet i README; miljø- og konsumentnavn er
+        supplert fra de lenkede Nais-filene.</p>
+        <pre aria-label="Helt-varianten av Exodus med separat konfigurasjon">[historisk-helt-infotrygd: ekstern konsument]
+                        |
+                        | autorisert uttrekkskall
+                        v
+             [historisk-exodus-helt]
+             Samme kode og API som Exodus
+             Egen workload i FSS
+                        |
+                        v
+             [Oracle: helt-skjema per miljø]
+
+[Vault-konfigurasjon for helt] --&gt; databasecredentials
+[Entra ID / tabellroller]      --&gt; tilgangskontroll
+
+Samme historisk-exodus-repo, ikke et eget repo.</pre>
+        <p>Konsumenten er vist som integrasjon, ikke som et ekstra
+        forvaltet repo. README-ens skille mellom klienttilstand og
+        tilstandsløs gateway gjelder også denne varianten.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/README.md#deployment-og-drift">README: variantene</a>.
+        Supplerende kilder:
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/nais/app/backend_helt.yaml">manifest</a>,
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/nais/dev.json">dev-verdier</a>,
+        <a href="https://github.com/navikt/historisk-exodus/blob/master/nais/prod.json">prod-verdier</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-pensjon">
+        <h3 id="diagram-pensjon">4.3 historisk-pensjon</h3>
+        <p>Innsyn i historiske pensjonsdata. README har ikke et eget
+        arkitekturdiagram; skissen er laget fra teknologi- og strukturbeskrivelsen.</p>
+        <pre aria-label="README-beskrevne lag i historisk-pensjon">[Saksbehandler i nettleser]
+               |
+               v
+     [Wonderwall / Entra ID]
+               |
+               v
++---------------------------------------------+
+| historisk-pensjon                           |
+| React / TypeScript / Vite                   |
+| Kotlin / Spring Boot                        |
++---------------------------------------------+
+               | JPA / Flyway
+               v
+         [PostgreSQL]
+
+README omtaler utvikling mot PDL.
+Innlasting av Infotrygd-data er ikke detaljert i denne README-en.</pre>
+        <p>Det er derfor ikke tegnet en bestemt importjobb eller et
+        Exodus-kall for denne appen. Skissen viser de dokumenterte lagene,
+        ikke en fullstendig liste over produksjonsintegrasjoner.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/historisk-pensjon/blob/master/README.md#teknologi-og-struktur">README: teknologi og struktur</a>,
+        <a href="https://github.com/navikt/historisk-pensjon/blob/master/README.md#utvikling-mot-pdl">PDL-utvikling</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-regnskap">
+        <h3 id="diagram-regnskap">4.4 historisk-regnskap</h3>
+        <p>Innsyn i historiske regnskapsdata. Skissen er laget fra
+        README-ens eksplisitte beskrivelse av konfigurasjon og integrasjoner.</p>
+        <pre aria-label="Arkitektur og integrasjoner for historisk-regnskap">[Saksbehandler i nettleser]
+               |
+               v
+     [Wonderwall / Entra ID]
+               |
+               v
++---------------------------------------------------+
+| historisk-regnskap                                |
+| React / TypeScript / Aksel                        |
+| Spring Boot / Kotlin                              |
++---------------------------------------------------+
+     |
+     +--&gt; [PostgreSQL: applikasjonsdata]
+     +--&gt; [PDL: personopplysninger]
+     +--&gt; [EREG: organisasjonsdata]
+     +--&gt; [Tilgangsmaskin: tilgangskontroll]
+     +--&gt; [Audit-mottaker]
+     |
+     +--&gt; [historisk-exodus i FSS] --&gt; [Oracle / Infotrygd]</pre>
+        <p>Pilene viser koblinger, ikke rekkefølgen alle oppslag utføres i.
+        Lokale demoer bruker integrasjonsstubber og Testcontainers og
+        må ikke forveksles med produksjonsflyten.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/historisk-regnskap/blob/master/README.md#konfigurasjon-og-integrasjoner">README: konfigurasjon og integrasjoner</a>,
+        <a href="https://github.com/navikt/historisk-regnskap/blob/master/README.md#teknologier">teknologier</a>.</p>
+      </section>
+
+      <section aria-labelledby="diagram-uforestonad">
+        <h3 id="diagram-uforestonad">4.5 historisk-tidsbegrenset-uforestonad</h3>
+        <p>Innsyn i historiske TU-data. README har ikke et
+        arkitekturdiagram; skissen følger innloggings- og søkebeskrivelsen.</p>
+        <pre aria-label="Innlogging og kontrollert søk for tidsbegrenset uførestønad">[Saksbehandler i frontend]
+              |
+              v
+    [Wonderwall / Entra ID]
+              | token
+              v
++-----------------------------------------------------+
+| historisk-tidsbegrenset-uforestonad: backend        |
+| /api/data                                           |
+| 1. Valider issuer og audience                       |
+| 2. Kontroller TU-gruppe                             |
++-----------------------------------------------------+
+              |
+              | kontroller tilgang til personen
+              v
+        [Tilgangsmaskin]
+
+LOKAL DEMO
+[Wonderwall / mock OIDC] --&gt; [DevMain: PDL-mock og demodata]</pre>
+        <p>README forklarer ikke database- og importflyten tilstrekkelig
+        til å tegne den her. Søket er beskyttet, men ikke alle endepunkter
+        krever token. Lokale mocker er ikke produksjonstjenester.</p>
+        <p class="source">Kilde:
+        <a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad/blob/master/README.md#innlogging-i-applikasjonen">README: innlogging</a>,
+        <a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad/blob/master/README.md#start-lokalt-utviklingsmiljø">lokal demo</a>.</p>
+      </section>
+    </main>
+    <script>
+      const overview = document.getElementById("overview");
+      const copyStatus = document.getElementById("copy-status");
+      const styleProperties = [
+        "font-family", "font-size", "font-weight", "line-height",
+        "color", "background-color", "border", "padding", "margin",
+        "text-align", "vertical-align", "text-decoration", "white-space",
+        "tab-size"
+      ];
+
+      for (const element of [overview, ...overview.querySelectorAll("*")]) {
+        const computed = window.getComputedStyle(element);
+        for (const property of styleProperties) {
+          element.style.setProperty(property, computed.getPropertyValue(property));
+        }
+      }
+
+      document.getElementById("copy-overview").addEventListener("click", async () => {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(overview);
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+          copyStatus.textContent = "Nettleseren støtter ikke kopieringsknappen. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+          return;
+        }
+
+        try {
+          const content = overview.cloneNode(true);
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([content.outerHTML], { type: "text/html" }),
+              "text/plain": new Blob([overview.innerText], { type: "text/plain" })
+            })
+          ]);
+          copyStatus.textContent = "Kopiert med tekstdiagrammer og lenker. Lim inn i Confluence med Cmd+V eller Ctrl+V.";
+        } catch (error) {
+          console.error("Kunne ikke kopiere arkitekturdiagrammene til utklippstavlen.", error);
+          copyStatus.textContent = "Nettleseren kunne ikke kopiere automatisk. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+        }
+      });
+    </script>
+  </body>
+</html>
