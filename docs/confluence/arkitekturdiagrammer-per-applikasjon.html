@@ -47,8 +47,11 @@
       eksterne diagramtjenester eller behov for en Mermaid-makro.</p>
       <p>Velg «Kopier til Confluence» og lim inn med Cmd+V eller Ctrl+V.
       Hvis Confluence endrer diagrammenes mellomrom eller skrifttype, lim
-      diagramteksten inn i en kodeblokk med fast tegnbredde. Bruk Confluences
-      innholdsfortegnelse hvis de interne lenkene ikke beholdes.</p>
+      diagramteksten inn i en kodeblokk med fast tegnbredde. Alle interne
+      lenker bruker fullstendige Confluence-adresser
+      med ankre til overskriftene på den publiserte siden. Da blir de
+      ikke til localhost-lenker ved kopiering. Hvis sidens adresse,
+      tittel eller overskrifter endres, må lenkene oppdateres.</p>
       <button type="button" id="copy-overview">Kopier til Confluence</button>
       <p id="copy-status" role="status" aria-live="polite"></p>
     </aside>
@@ -74,14 +77,14 @@
       <nav aria-label="Innhold">
         <h2 id="innhold">Innhold</h2>
         <ul>
-          <li><a href="#samlet">1. Samlet arkitektur</a></li>
-          <li><a href="#namespace-infotek">2. Namespace infotek</a></li>
-          <li><a href="#namespace-infotrygd">3. Namespace infotrygd</a></li>
-          <li><a href="#namespace-historisk">4. Namespace historisk</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-1.Samletarkitektur">1. Samlet arkitektur</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.Namespaceinfotek">2. Namespace infotek</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.Namespaceinfotrygd">3. Namespace infotrygd</a></li>
+          <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.Namespacehistorisk">4. Namespace historisk</a></li>
         </ul>
       </nav>
 
-      <h2 id="samlet">1. Samlet arkitektur</h2>
+      <h2 id="Arkitekturdiagrammerperapplikasjon-1.Samletarkitektur">1. Samlet arkitektur</h2>
       <p>Skissen samler de viktigste README-beskrevne løpene. Felles
       innlogging og støttetjenester er utdypet under hver app.</p>
       <pre aria-label="Samlet arkitektur fordelt på de tre namespacene">NAMESPACE INFOTEK
@@ -147,14 +150,14 @@ GENIE (NAMESPACE INFOTEK)
       uferdig. Koblingen er derfor markert som uavklart her. Ingen av
       beskrivelsene beviser at overføringen fungerer i produksjon.</p>
 
-      <h2 id="namespace-infotek">2. Namespace infotek</h2>
+      <h2 id="Arkitekturdiagrammerperapplikasjon-2.Namespaceinfotek">2. Namespace infotek</h2>
       <ul>
-        <li><a href="#diagram-kontrollrammeverk">infotek-minimum-kontrollrammeverk</a></li>
-        <li><a href="#diagram-portalen">infotekportalen</a></li>
-        <li><a href="#diagram-statistikk">infotek-statistikk</a></li>
-        <li><a href="#diagram-countdown">infotrygd-the-final-countdown</a></li>
-        <li><a href="#diagram-genie">genie</a></li>
-        <li><a href="#diagram-pdfgen">genie-pdfgen</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.1infotek-minimum-kontrollrammeverk">infotek-minimum-kontrollrammeverk</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.2infotekportalen">infotekportalen</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.3infotek-statistikk">infotek-statistikk</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.4infotrygd-the-final-countdown">infotrygd-the-final-countdown</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.5genie">genie</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.6genie-pdfgen">genie-pdfgen</a></li>
       </ul>
 
       <section aria-labelledby="diagram-kontrollrammeverk">
@@ -356,15 +359,15 @@ Ingen egen sluttbrukerflate.</pre>
         <a href="https://github.com/navikt/genie/blob/main/README.md#integrasjonsavklaringer">integrasjonsavklaringer</a>.</p>
       </section>
 
-      <h2 id="namespace-infotrygd">3. Namespace infotrygd</h2>
+      <h2 id="Arkitekturdiagrammerperapplikasjon-3.Namespaceinfotrygd">3. Namespace infotrygd</h2>
       <ul>
-        <li><a href="#diagram-brukeroppslag-backend">infotrygd-brukeroppslag-backend</a></li>
-        <li><a href="#diagram-brukeroppslag-frontend">infotrygd-brukeroppslag-frontend</a></li>
-        <li><a href="#diagram-feed">infotrygd-feed-proxy-v2</a></li>
-        <li><a href="#diagram-hentsaksliste">infotrygd-hentsaksliste-backend</a></li>
-        <li><a href="#diagram-replikering">infotrygd-replikering</a></li>
-        <li><a href="#diagram-databaseuttrekk-backend">infotrygd-databaseuttrekk-backend</a></li>
-        <li><a href="#diagram-databaseuttrekk-frontend">infotrygd-databaseuttrekk-frontend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.1infotrygd-brukeroppslag-backend">infotrygd-brukeroppslag-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.2infotrygd-brukeroppslag-frontend">infotrygd-brukeroppslag-frontend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.3infotrygd-feed-proxy-v2">infotrygd-feed-proxy-v2</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.4infotrygd-hentsaksliste-backend">infotrygd-hentsaksliste-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.5infotrygd-replikering">infotrygd-replikering</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.6infotrygd-databaseuttrekk-backend">infotrygd-databaseuttrekk-backend</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-3.7infotrygd-databaseuttrekk-frontend">infotrygd-databaseuttrekk-frontend</a></li>
       </ul>
 
       <section aria-labelledby="diagram-brukeroppslag-backend">
@@ -574,19 +577,19 @@ Integrasjonen til statistikk er ikke bekreftet på tvers av README-ene.</pre>
         <p>README beskriver OBO-kall og en funksjonsstyrt overføring.
         En konfigurert prod-verdi beviser ikke at funksjonen kjører eller
         er verifisert i prod. Se også mottakerens
-        <a href="#diagram-statistikk">importutkastdiagram</a>.</p>
+        <a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-2.3infotek-statistikk">importutkastdiagram</a>.</p>
         <p class="source">Kilde:
         <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#arkitektur">README: arkitektur</a>,
         <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/README.md#overføring-til-statistikk-i-prod">overføring til statistikk</a>.</p>
       </section>
 
-      <h2 id="namespace-historisk">4. Namespace historisk</h2>
+      <h2 id="Arkitekturdiagrammerperapplikasjon-4.Namespacehistorisk">4. Namespace historisk</h2>
       <ul>
-        <li><a href="#diagram-exodus">historisk-exodus</a></li>
-        <li><a href="#diagram-exodus-helt">historisk-exodus-helt</a></li>
-        <li><a href="#diagram-pensjon">historisk-pensjon</a></li>
-        <li><a href="#diagram-regnskap">historisk-regnskap</a></li>
-        <li><a href="#diagram-uforestonad">historisk-tidsbegrenset-uforestonad</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.1historisk-exodus">historisk-exodus</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.2historisk-exodus-helt">historisk-exodus-helt</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.3historisk-pensjon">historisk-pensjon</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.4historisk-regnskap">historisk-regnskap</a></li>
+        <li><a href="https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon#Arkitekturdiagrammerperapplikasjon-4.5historisk-tidsbegrenset-uforestonad">historisk-tidsbegrenset-uforestonad</a></li>
       </ul>
 
       <section aria-labelledby="diagram-exodus">
