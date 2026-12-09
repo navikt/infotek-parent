@@ -12,6 +12,87 @@ Infotek-teamets felles plattform-repo. Her finner du verktøy for å jobbe med a
 | 🚀 Nais Console (infotrygd) | [console.nav.cloud.nais.io/team/infotrygd](https://console.nav.cloud.nais.io/team/infotrygd) |
 | 🚀 Nais Console (historisk) | [console.nav.cloud.nais.io/team/historisk](https://console.nav.cloud.nais.io/team/historisk) |
 
+## Systemarkitektur
+
+Diagrammet viser de viktigste koblingene mellom teamets 18 applikasjoner, fordelt på tre namespaces. Heltrukne piler er kall eller datatilgang vi har funnet i kildekoden. Stiplede piler er betinget eller bare konfigurert. Diagrammet viser ikke bekreftet driftsstatus.
+
+```mermaid
+flowchart LR
+    USER["Nav-ansatt<br/>innlogging via Wonderwall / Entra ID"]
+
+    subgraph NS_INFOTEK["namespace infotek"]
+        PORT["infotekportalen"]
+        CD["infotrygd-the-final-countdown"]
+        KR["infotek-minimum-kontrollrammeverk"]
+        STAT["infotek-statistikk"]
+        GEN["genie"]
+        GPDF["genie-pdfgen"]
+    end
+
+    subgraph NS_INFOTRYGD["namespace infotrygd"]
+        DBF["infotrygd-databaseuttrekk-frontend"]
+        DBB["infotrygd-databaseuttrekk-backend"]
+        BOF["infotrygd-brukeroppslag-frontend"]
+        BOB["infotrygd-brukeroppslag-backend"]
+        HSL["infotrygd-hentsaksliste-backend"]
+        REP["infotrygd-replikering"]
+        FEED["infotrygd-feed-proxy-v2"]
+    end
+
+    subgraph NS_HISTORISK["namespace historisk"]
+        PEN["historisk-pensjon"]
+        REG["historisk-regnskap"]
+        TU["historisk-tidsbegrenset-uforestonad"]
+        EX["historisk-exodus"]
+        EXH["historisk-exodus-helt"]
+    end
+
+    subgraph DATA["Databaser"]
+        ORA[("Oracle / Infotrygd<br/>FSS")]
+        PGKR[("PostgreSQL 18<br/>kontrollrammeverk")]
+        PGSTAT[("PostgreSQL 18<br/>statistikk")]
+        PGPEN[("PostgreSQL 14<br/>pensjon")]
+        PGREG[("PostgreSQL 15<br/>regnskap")]
+        PGTU[("PostgreSQL 16<br/>TU")]
+        PGGEN[("PostgreSQL 18<br/>genie")]
+    end
+
+    subgraph EXT["Eksterne systemer"]
+        PDLTM["PDL / Tilgangsmaskin"]
+        KAFKA["Kafka<br/>Helved / Kabal / statistikk"]
+        FEEDAPIS["BAKS / FPSAK / sykepenger /<br/>yrkesskade / Inst2 / Oppgave"]
+    end
+
+    USER --> PORT & CD & KR & STAT & GEN & DBF & BOF & PEN & REG & TU
+
+    DBF -->|"REST / OBO"| DBB
+    DBF -.->|"importutkast, betinget"| STAT
+    BOF -->|"REST / OBO"| BOB
+    PEN & REG & TU -->|"REST uttrekk"| EX
+    GEN -->|"HTTP"| GPDF
+    GEN <-->|"produce / consume"| KAFKA
+    FEED -->|"REST"| FEEDAPIS
+
+    DBB & BOB & HSL & REP & EX & EXH -->|"JDBC"| ORA
+    KR --> PGKR
+    STAT --> PGSTAT
+    PEN --> PGPEN
+    REG --> PGREG
+    TU --> PGTU
+    GEN --> PGGEN
+
+    BOB & HSL & PEN & REG & TU & GEN -->|"GraphQL / REST"| PDLTM
+```
+
+Full dokumentasjon med kildebevis, avhengighetsmatrise og databaseoversikt:
+
+- [docs/arkitektur/system-arkitektur.md](docs/arkitektur/system-arkitektur.md): systemarkitektur med kildebevis
+- [docs/arkitektur/repository-inventory.md](docs/arkitektur/repository-inventory.md): alle 15 repoer og 18 workloads
+- [Systemarkitektur i Confluence](https://confluence.adeo.no/spaces/Infotek/pages/823665788/Systemarkitektur)
+- [Arkitekturdiagrammer per applikasjon i Confluence](https://confluence.adeo.no/spaces/Infotek/pages/823665777/Arkitekturdiagrammer+per+applikasjon)
+
+Oppdater dokumentasjonen i samme PR når du endrer integrasjoner, databaser eller større versjoner i et team-repo.
+
 ## Kom i gang (ny maskin / ny utvikler)
 
 ```bash
@@ -285,7 +366,9 @@ infotek-parent/
 │       ├── publish-parent-pom.yml
 │       └── publish-frontend-config.yml
 ├── docs/
-│   └── onboarding.md
+│   ├── onboarding.md
+│   ├── arkitektur/          # systemarkitektur, Mermaid og repo-inventar
+│   └── confluence/          # HTML og Gliffy for publisering i Confluence
 ├── platform/
 │   ├── maven/
 │   │   └── pom.xml         # Maven parent POM — arver spring-boot-starter-parent
