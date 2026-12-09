@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Applikasjonsoversikt per namespace</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        color: #172B4D;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+
+      h1 { border-bottom: 2px solid #DFE1E6; padding-bottom: 8px; margin-bottom: 12px; }
+      h2 { color: #172B4D; border-bottom: 1px solid #DFE1E6; padding-bottom: 6px; margin-top: 32px; }
+      table { border-collapse: collapse; width: 100%; margin: 14px 0 24px; }
+      th { background-color: #F4F5F7; color: #172B4D; padding: 8px 12px; text-align: left; border: 1px solid #DFE1E6; font-weight: 600; }
+      td { padding: 7px 12px; border: 1px solid #DFE1E6; vertical-align: top; }
+      th[scope="row"] { background-color: #fff; padding: 7px 12px; vertical-align: top; font-weight: normal; }
+      p { margin: 12px 0; }
+      a { color: #0052CC; }
+      button { background: #0052CC; color: #fff; border: 0; border-radius: 3px; padding: 8px 12px; font: inherit; cursor: pointer; }
+      .instructions { background: #F4F5F7; border-left: 5px solid #0052CC; padding: 12px 16px; border-radius: 4px; margin: 24px 0; }
+
+      @media print {
+        .instructions { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="instructions">
+      <p>Åpne filen i nettleseren og velg «Kopier til Confluence».
+      Lim inn med vanlig innliming (Cmd+V eller Ctrl+V) i Confluence-editoren,
+      ikke som ren tekst eller HTML-kildekode.</p>
+      <p>Opplysningene er beholdt fra den opprinnelige oversikten og er ikke
+      kontrollert mot dagens status.</p>
+      <button type="button" id="copy-overview">Kopier til Confluence</button>
+      <p id="copy-status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <main id="overview">
+      <h1>Applikasjonsoversikt per namespace</h1>
+      <p><a href="https://console.nav.cloud.nais.io/team/infotek">Infotek-teamet i Nais Console</a></p>
+      <p>Namespace-overskriftene åpner teamsiden i Nais Console.
+      Applikasjonsnavnene åpner det første oppførte miljøet, eller GitHub
+      hvis ingen miljøer er oppført. GitHub-lenker merket «ubekreftet» er
+      laget fra applikasjonsnavnet og kunne ikke bekreftes i GitHub.</p>
+
+      <h2 id="namespace-infotek"><a href="https://console.nav.cloud.nais.io/team/infotek">Namespace: infotek</a></h2>
+        <table aria-labelledby="namespace-infotek">
+          <thead>
+            <tr>
+              <th scope="col">Nr.</th>
+              <th scope="col">Applikasjon</th>
+              <th scope="col">Repository</th>
+              <th scope="col">dev-fss</th>
+              <th scope="col">prod-fss</th>
+              <th scope="col">dev-gcp</th>
+              <th scope="col">prod-gcp</th>
+              <th scope="col">dev url</th>
+              <th scope="col">prod url</th>
+              <th scope="col">Forvaltes</th>
+              <th scope="col">Tilgangsroller</th>
+              <th scope="col">CodeQL og Dependabot</th>
+              <th scope="col">ROS og PVK</th>
+              <th scope="col">Etterlevelse</th>
+              <th scope="col">Behandlingskatalog</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotek-statistikk">infotek-statistikk</a></th><td><a href="https://github.com/navikt/infotek-statistikk">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotek-statistikk">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/infotek-statistikk">✅</a></td><td><a href="https://infotek-statistikk.intern.dev.nav.no" title="repos/infotek-statistikk/.nais/app/backend.yaml; repos/infotek-statistikk/.nais/dev.json">lenke</a></td><td><a href="https://infotek-statistikk.ansatt.nav.no" title="repos/infotek-statistikk/.nais/app/backend.yaml; repos/infotek-statistikk/.nais/prod.json">lenke</a></td><td>✅</td><td>Les: Nav-ansatt; endring/import: <code>0000-CA-INFOTEK-DRIFT</code>. <a href="https://github.com/navikt/infotek-statistikk/blob/main/README.md" title="repos/infotek-statistikk/README.md">kilde</a></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>2</td><th scope="row"><a href="https://github.com/navikt/infotek-parent">Infotek-parent</a></th><td><a href="https://github.com/navikt/infotek-parent">GitHub</a></td><td>—</td><td>—</td><td>—</td><td>—</td><td></td><td></td><td>✅</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>3</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotrygd-the-final-countdown">Infotrygd-the-final-countdown</a></th><td><a href="https://github.com/navikt/infotrygd-the-final-countdown">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotrygd-the-final-countdown">✅</a></td><td>—</td><td><a href="https://infotrygd-the-final-countdown.ansatt.dev.nav.no" title="repos/infotrygd-the-final-countdown/.nais/app/frontend.yaml; repos/infotrygd-the-final-countdown/.nais/dev.json">lenke</a></td><td><a href="https://infotrygd-the-final-countdown.intern.nav.no" title="repos/infotrygd-the-final-countdown/.nais/app/frontend.yaml; repos/infotrygd-the-final-countdown/.nais/prod.json">lenke</a></td><td>✅</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>4</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotek-minimum-kontrollrammeverk">infotek-minimum-kontrollrammeverk</a></th><td><a href="https://github.com/navikt/infotek-minimum-kontrollrammeverk">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotek-minimum-kontrollrammeverk">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/infotek-minimum-kontrollrammeverk">✅</a></td><td><a href="https://infotek-minimum-kontrollrammeverk.intern.dev.nav.no" title="repos/infotek-minimum-kontrollrammeverk/.nais/app/backend.yaml; repos/infotek-minimum-kontrollrammeverk/.nais/dev.json">lenke</a></td><td><a href="https://infotek-minimum-kontrollrammeverk.intern.nav.no" title="repos/infotek-minimum-kontrollrammeverk/.nais/app/backend.yaml; repos/infotek-minimum-kontrollrammeverk/.nais/prod.json">lenke</a></td><td>✅</td><td>Les: Nav-ansatt; endring: <code>0000-CA-INFOTEK-DRIFT</code>. <a href="https://github.com/navikt/infotek-minimum-kontrollrammeverk/blob/main/README.md" title="repos/infotek-minimum-kontrollrammeverk/README.md">kilde</a></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>5</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotekportalen">infotekportalen</a></th><td><a href="https://github.com/navikt/infotekportalen">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotekportalen">✅</a></td><td>—</td><td><a href="https://infotekportalen.intern.dev.nav.no" title="repos/infotekportalen/.nais/app.yaml; repos/infotekportalen/.nais/dev.json">lenke</a></td><td></td><td>✅</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>6</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/genie">genie</a></th><td><a href="https://github.com/navikt/genie">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/genie">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/genie">✅</a></td><td><a href="https://genie.intern.dev.nav.no" title="repos/genie/.nais/app/backend.yaml; repos/genie/.nais/dev.json">lenke</a><br><a href="https://genie.ansatt.dev.nav.no" title="repos/genie/.nais/app/backend.yaml; repos/genie/.nais/dev.json">lenke</a></td><td><a href="https://genie.intern.nav.no" title="repos/genie/.nais/app/backend.yaml; repos/genie/.nais/prod.json">lenke</a></td><td>✅</td><td><code>LES</code> / <code>SAKSBEHANDLER</code> / <code>ATTESTANT</code>; admin: <code>DRIFT</code>. <a href="https://github.com/navikt/genie/blob/main/README.md" title="repos/genie/README.md">kilde</a></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>7</td><th scope="row"><a href="https://github.com/navikt/infotek-personkort"><s>infotek-personkort</s></a></th><td><a href="https://github.com/navikt/infotek-personkort">GitHub</a></td><td>—</td><td>—</td><td>—</td><td>—</td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+
+      <h2 id="namespace-infotrygd"><a href="https://console.nav.cloud.nais.io/team/infotek">Namespace: infotrygd</a></h2>
+        <table aria-labelledby="namespace-infotrygd">
+          <thead>
+            <tr>
+              <th scope="col">Nr.</th>
+              <th scope="col">Applikasjon</th>
+              <th scope="col">Repository</th>
+              <th scope="col">dev-fss</th>
+              <th scope="col">prod-fss</th>
+              <th scope="col">dev-gcp</th>
+              <th scope="col">prod-gcp</th>
+              <th scope="col">dev url</th>
+              <th scope="col">prod url</th>
+              <th scope="col">Forvaltes</th>
+              <th scope="col">Tilgangsroller</th>
+              <th scope="col">CodeQL og Dependabot</th>
+              <th scope="col">ROS og PVK</th>
+              <th scope="col">Etterlevelse</th>
+              <th scope="col">Behandlingskatalog</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-brukeroppslag-backend">infotrygd-brukeroppslag-backend</a></th><td><a href="https://github.com/navikt/infotrygd-brukeroppslag">GitHub</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-brukeroppslag-backend">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-brukeroppslag-backend">✅</a></td><td>—</td><td>—</td><td><a href="https://infotrygd-brukeroppslag-backend.dev-fss-pub.nais.io" title="repos/infotrygd-brukeroppslag/nais/app/backend.yaml; repos/infotrygd-brukeroppslag/nais/dev.json">lenke</a></td><td><a href="https://infotrygd-brukeroppslag-backend.prod-fss-pub.nais.io" title="repos/infotrygd-brukeroppslag/nais/app/backend.yaml; repos/infotrygd-brukeroppslag/nais/prod.json">lenke</a></td><td>✅</td><td>Søk: <code>gruppe.tu</code>; admin: <code>gruppe.admin</code>. <a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/backend/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt" title="repos/infotrygd-brukeroppslag/backend/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>✅</td></tr>
+            <tr><td>2</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotrygd-brukeroppslag-frontend">infotrygd-brukeroppslag-frontend</a></th><td><a href="https://github.com/navikt/infotrygd-brukeroppslag">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/infotrygd-brukeroppslag-frontend">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/infotrygd-brukeroppslag-frontend">✅</a></td><td><a href="https://infotrygd-brukeroppslag.intern.dev.nav.no" title="repos/infotrygd-brukeroppslag/nais/app/frontend.yaml; repos/infotrygd-brukeroppslag/nais/dev.json">lenke</a></td><td><a href="https://infotrygd-brukeroppslag.intern.nav.no" title="repos/infotrygd-brukeroppslag/nais/app/frontend.yaml; repos/infotrygd-brukeroppslag/nais/prod.json">lenke</a></td><td>✅</td><td>Søk: <code>gruppe.tu</code>; admin: <code>gruppe.admin</code>. <a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/backend/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt" title="repos/infotrygd-brukeroppslag/backend/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>✅</td></tr>
+            <tr><td>3</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-feed-proxy-v2">infotrygd-feed-proxy-v2</a></th><td><a href="https://github.com/navikt/infotrygd-feed-proxy-v2">GitHub</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-feed-proxy-v2">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-feed-proxy-v2">✅</a></td><td>—</td><td>—</td><td><a href="https://infotrygd-feed-proxy-v2.dev.intern.nav.no" title="repos/infotrygd-feed-proxy-v2/.deploy/nais/nais_dev.yaml">lenke</a></td><td><a href="https://infotrygd-feed-proxy-v2.intern.nav.no" title="repos/infotrygd-feed-proxy-v2/.deploy/nais/nais_prod.yaml">lenke</a></td><td>✅</td><td></td><td>✅</td><td>—</td><td>—</td><td>✅</td></tr>
+            <tr><td>4</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-hentsaksliste-backend">infotrygd-hentsaksliste-backend</a></th><td><a href="https://github.com/navikt/infotrygd-hentsaksliste">GitHub</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-hentsaksliste-backend">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-hentsaksliste-backend">✅</a></td><td>—</td><td>—</td><td><a href="https://infotrygd-hentsaksliste-backend.dev-fss-pub.nais.io" title="repos/infotrygd-hentsaksliste/nais/app/backend.yaml; repos/infotrygd-hentsaksliste/nais/dev.json">lenke</a></td><td><a href="https://infotrygd-hentsaksliste-backend.prod-fss-pub.nais.io" title="repos/infotrygd-hentsaksliste/nais/app/backend.yaml; repos/infotrygd-hentsaksliste/nais/prod.json">lenke</a></td><td>✅</td><td>Saksliste: <code>gruppe.gosys</code>; debug: <code>gruppe.admin</code>. <a href="https://github.com/navikt/infotrygd-hentsaksliste/blob/main/README.md" title="repos/infotrygd-hentsaksliste/README.md">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>✅</td></tr>
+            <tr><td>5</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-replikering">infotrygd-replikering</a></th><td><a href="https://github.com/navikt/infotrygd-replikering">GitHub</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/infotrygd-replikering">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-replikering">✅</a></td><td>—</td><td>—</td><td><a href="https://infotrygd-replikering.intern.dev.nav.no" title="repos/infotrygd-replikering/nais/app/backend.yaml; repos/infotrygd-replikering/nais/dev.json">lenke</a></td><td><a href="https://infotrygd-replikering.intern.nav.no" title="repos/infotrygd-replikering/nais/app/backend.yaml; repos/infotrygd-replikering/nais/prod.json">lenke</a></td><td>✅</td><td><code>gruppe.admin</code>. <a href="https://github.com/navikt/infotrygd-replikering/blob/master/README.md" title="repos/infotrygd-replikering/README.md">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>Ikke relevant</td></tr>
+            <tr><td>6</td><th scope="row"><a href="https://github.com/navikt/infotrygd-facade">infotrygd-facade</a></th><td><a href="https://github.com/navikt/infotrygd-facade">GitHub</a></td><td>—</td><td>—</td><td>—</td><td>—</td><td></td><td></td><td>✅</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>7</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-databaseuttrekk">infotrygd-databaseuttrekk</a></th><td><a href="https://github.com/navikt/infotek-databaseuttrekk">GitHub</a></td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/infotrygd-databaseuttrekk">✅</a></td><td>—</td><td>—</td><td><a href="https://infotrygd-databaseuttrekk.intern.dev.nav.no" title="repos/infotek-databaseuttrekk/nais/app/frontend.yaml; repos/infotek-databaseuttrekk/nais/dev.json">lenke</a></td><td><a href="https://infotrygd-databaseuttrekk.intern.nav.no" title="repos/infotek-databaseuttrekk/nais/app/frontend.yaml; repos/infotek-databaseuttrekk/nais/prod.json">lenke</a></td><td>✅</td><td><code>0000-CA-INFOTEK-DRIFT</code>. <a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/nais/app/frontend.yaml" title="repos/infotek-databaseuttrekk/nais/app/frontend.yaml">kilde</a></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+
+      <h2 id="namespace-historisk"><a href="https://console.nav.cloud.nais.io/team/infotek">Namespace: historisk</a></h2>
+        <table aria-labelledby="namespace-historisk">
+          <thead>
+            <tr>
+              <th scope="col">Nr.</th>
+              <th scope="col">Applikasjon</th>
+              <th scope="col">Repository</th>
+              <th scope="col">dev-fss</th>
+              <th scope="col">prod-fss</th>
+              <th scope="col">dev-gcp</th>
+              <th scope="col">prod-gcp</th>
+              <th scope="col">dev url</th>
+              <th scope="col">prod url</th>
+              <th scope="col">Forvaltes</th>
+              <th scope="col">Tilgangsroller</th>
+              <th scope="col">CodeQL og Dependabot</th>
+              <th scope="col">ROS og PVK</th>
+              <th scope="col">Etterlevelse</th>
+              <th scope="col">Behandlingskatalog</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/historisk-exodus">historisk-exodus</a></th><td><a href="https://github.com/navikt/historisk-exodus">GitHub</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/historisk-exodus">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/historisk-exodus">✅</a></td><td>—</td><td>—</td><td><a href="https://historisk-exodus.dev-fss-pub.nais.io" title="repos/historisk-exodus/nais/app/backend.yaml; repos/historisk-exodus/nais/dev.json">lenke</a><br><a href="https://historisk-exodus.intern.dev.nav.no" title="repos/historisk-exodus/nais/app/backend.yaml; repos/historisk-exodus/nais/dev.json">lenke</a></td><td><a href="https://historisk-exodus.prod-fss-pub.nais.io" title="repos/historisk-exodus/nais/app/backend.yaml; repos/historisk-exodus/nais/prod.json">lenke</a><br><a href="https://historisk-exodus.intern.nav.no" title="repos/historisk-exodus/nais/app/backend.yaml; repos/historisk-exodus/nais/prod.json">lenke</a></td><td>✅</td><td><code>gruppe.admin</code>; uttrekk: tabellrolle. <a href="https://github.com/navikt/historisk-exodus/blob/master/nais/app/backend.yaml" title="repos/historisk-exodus/nais/app/backend.yaml">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>2</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-pensjon">historisk-pensjon</a></th><td><a href="https://github.com/navikt/historisk-pensjon">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-pensjon">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-pensjon">✅</a></td><td><a href="https://historisk-pensjon.intern.dev.nav.no" title="repos/historisk-pensjon/nais/app/backend.yaml; repos/historisk-pensjon/nais/dev.json">lenke</a></td><td><a href="https://historisk-pensjon.intern.nav.no" title="repos/historisk-pensjon/nais/app/backend.yaml; repos/historisk-pensjon/nais/prod.json">lenke</a></td><td>✅</td><td>Søk: <code>gruppe.tu</code>; admin: <code>gruppe.admin</code>. <a href="https://github.com/navikt/historisk-pensjon/blob/master/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt" title="repos/historisk-pensjon/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>3</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-regnskap">historisk-regnskap</a></th><td><a href="https://github.com/navikt/historisk-regnskap">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-regnskap">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-regnskap">✅</a></td><td><a href="https://historisk-regnskap.intern.dev.nav.no" title="repos/historisk-regnskap/nais/app/backend.yaml; repos/historisk-regnskap/nais/dev.json">lenke</a></td><td><a href="https://historisk-regnskap.intern.nav.no" title="repos/historisk-regnskap/nais/app/backend.yaml; repos/historisk-regnskap/nais/prod.json">lenke</a></td><td>✅</td><td>Søk: <code>gruppe.tu</code>; admin: <code>gruppe.admin</code>. <a href="https://github.com/navikt/historisk-regnskap/blob/master/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt" title="repos/historisk-regnskap/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>4</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-tidsbegrenset-uforestonad">historisk-tidsbegrenset-uforestonad<br>(Historiske-ytelser)</a></th><td><a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad">GitHub</a></td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-tidsbegrenset-uforestonad">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-tidsbegrenset-uforestonad">✅</a></td><td><a href="https://historisk-tidsbegrenset-uforestonad.intern.dev.nav.no" title="repos/historisk-tidsbegrenset-uforestonad/nais/app/backend.yaml; repos/historisk-tidsbegrenset-uforestonad/nais/dev.json">lenke</a></td><td><a href="https://historisk-tidsbegrenset-uforestonad.intern.nav.no" title="repos/historisk-tidsbegrenset-uforestonad/nais/app/backend.yaml; repos/historisk-tidsbegrenset-uforestonad/nais/prod.json">lenke</a></td><td>✅</td><td>Søk: <code>gruppe.tu</code>; admin: <code>gruppe.admin</code>. <a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad/blob/master/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt" title="repos/historisk-tidsbegrenset-uforestonad/src/main/kotlin/no/nav/historisk/innsyn/service/TilgangskontrollService.kt">kilde</a></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>5</td><th scope="row"><a href="https://github.com/navikt/historisk-avstandskalkulator"><s>avstandskalkulator</s></a></th><td><a href="https://github.com/navikt/historisk-avstandskalkulator">GitHub</a></td><td>—</td><td>—</td><td>❌</td><td>—</td><td></td><td></td><td>❌</td><td></td><td>❌</td><td>—</td><td>—</td><td>Ikke relevant</td></tr>
+            <tr><td>6</td><th scope="row"><a href="https://github.com/navikt/historisk-gravferdkalkulator"><s>gravferdkalkulator</s></a></th><td><a href="https://github.com/navikt/historisk-gravferdkalkulator">GitHub</a></td><td>—</td><td>—</td><td>❌</td><td>—</td><td></td><td></td><td>❌</td><td></td><td>❌</td><td>—</td><td>—</td><td>Ikke relevant</td></tr>
+            <tr><td>7</td><th scope="row"><a href="https://github.com/navikt/historisk-avgiftssystem"><s>historisk-avgiftssystem</s></a></th><td><a href="https://github.com/navikt/historisk-avgiftssystem">GitHub</a></td><td>—</td><td>—</td><td>❌</td><td>❌</td><td></td><td></td><td>❌</td><td></td><td>❌</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>8</td><th scope="row"><a href="https://github.com/navikt/historisk-riddler"><s>riddler</s></a></th><td><a href="https://github.com/navikt/historisk-riddler">GitHub</a></td><td>—</td><td>—</td><td>❌</td><td>—</td><td></td><td></td><td>❌</td><td></td><td>❌</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>9</td><th scope="row"><a href="https://github.com/navikt/historisk-valutakalkulator"><s>valutakalkulator</s></a></th><td><a href="https://github.com/navikt/historisk-valutakalkulator">GitHub</a></td><td>—</td><td>—</td><td>❌</td><td>—</td><td></td><td></td><td>❌</td><td></td><td>❌</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>10</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/historisk-exodus-helt"><s>historisk-exodus-helt</s></a></th><td><a href="https://github.com/navikt/historisk-exodus-helt">GitHub</a> (ubekreftet)</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-fss/app/historisk-exodus-helt">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-fss/app/historisk-exodus-helt">✅</a></td><td>—</td><td>—</td><td><a href="https://historisk-exodus-helt.dev-fss-pub.nais.io" title="repos/historisk-exodus/nais/app/backend_helt.yaml; repos/historisk-exodus/nais/dev.json">lenke</a><br><a href="https://historisk-exodus-helt.intern.dev.nav.no" title="repos/historisk-exodus/nais/app/backend_helt.yaml; repos/historisk-exodus/nais/dev.json">lenke</a></td><td><a href="https://historisk-exodus-helt.prod-fss-pub.nais.io" title="repos/historisk-exodus/nais/app/backend_helt.yaml; repos/historisk-exodus/nais/prod.json">lenke</a><br><a href="https://historisk-exodus-helt.intern.nav.no" title="repos/historisk-exodus/nais/app/backend_helt.yaml; repos/historisk-exodus/nais/prod.json">lenke</a></td><td>❌</td><td><code>gruppe.admin</code>; uttrekk: tabellrolle. <a href="https://github.com/navikt/historisk-exodus/blob/master/nais/app/backend_helt.yaml" title="repos/historisk-exodus/nais/app/backend_helt.yaml">kilde</a></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>11</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-backend"><s>historisk-helt-backend</s></a></th><td><a href="https://github.com/navikt/historisk-helt-backend">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-backend">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-helt-backend">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>12</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-frontend"><s>historisk-helt-frontend</s></a></th><td><a href="https://github.com/navikt/historisk-helt-frontend">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-frontend">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-helt-frontend">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>13</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-infotrygd"><s>historisk-helt-infotrygd</s></a></th><td><a href="https://github.com/navikt/historisk-helt-infotrygd">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-helt-infotrygd">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-helt-infotrygd">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>14</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-pdfgen"><s>historisk-pdfgen</s></a></th><td><a href="https://github.com/navikt/historisk-pdfgen">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/historisk-pdfgen">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/historisk-pdfgen">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>15</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/superhelt"><s>superhelt</s></a></th><td><a href="https://github.com/navikt/superhelt">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/superhelt">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/superhelt">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>16</td><th scope="row"><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/superhelt-pdfgen"><s>superhelt-pdfgen</s></a></th><td><a href="https://github.com/navikt/superhelt-pdfgen">GitHub</a> (ubekreftet)</td><td>—</td><td>—</td><td><a href="https://console.nav.cloud.nais.io/team/infotek/dev-gcp/app/superhelt-pdfgen">✅</a></td><td><a href="https://console.nav.cloud.nais.io/team/infotek/prod-gcp/app/superhelt-pdfgen">✅</a></td><td></td><td></td><td>❌</td><td></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+
+      <h2>Tegnforklaring</h2>
+      <p>«Tilgangsroller» viser bare roller og grupper som er funnet.
+      Se «kilde» for fullstendige krav og miljøspesifikke gruppe-ID-er.
+      Tema-, person-, sak- og enhetstilgang kan kreves i tillegg.
+      Tomme felt betyr ikke at applikasjonen er åpen.</p>
+      <p>Ingress-lenkene er hentet fra lokale Nais-manifester og miljøfiler.
+      De viser konfigurert adresse, ikke bekreftet driftsstatus, og kan kreve
+      Nav-nettverk og innlogging. Tomme URL-felt betyr at ingen ingress er
+      funnet i tilgjengelig lokal konfigurasjon, eller at ingress ikke er
+      relevant for repoet.</p>
+      <p>
+        I miljøkolonnene betyr ✅ at applikasjonen kjører i miljøet,
+        og — at den ikke er deployet. Klikk på ✅ for å åpne applikasjonen
+        i Nais Console.
+      </p>
+      <p>
+        I kolonnen «Forvaltes» betyr ❌ at teamet ikke lenger forvalter
+        applikasjonen aktivt. Disse applikasjonsnavnene er gjennomstreket.
+      </p>
+
+      <h2>Miljøer</h2>
+      <p>
+        dev-fss / prod-fss: On-premise (fagsystemsonen).<br>
+        dev-gcp / prod-gcp: Google Cloud Platform.
+      </p>
+    </main>
+    <script>
+      const overview = document.getElementById("overview");
+      const copyStatus = document.getElementById("copy-status");
+      const styleProperties = [
+        "font-family", "font-size", "font-weight", "line-height",
+        "color", "background-color", "border-collapse", "border",
+        "padding", "margin", "text-align", "vertical-align", "text-decoration"
+      ];
+
+      for (const element of [overview, ...overview.querySelectorAll("*")]) {
+        const computed = window.getComputedStyle(element);
+        for (const property of styleProperties) {
+          element.style.setProperty(property, computed.getPropertyValue(property));
+        }
+      }
+
+      document.getElementById("copy-overview").addEventListener("click", async () => {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(overview);
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+          copyStatus.textContent = "Nettleseren støtter ikke kopieringsknappen. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+          return;
+        }
+
+        try {
+          const content = overview.cloneNode(true);
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([content.outerHTML], { type: "text/html" }),
+              "text/plain": new Blob([content.textContent], { type: "text/plain" })
+            })
+          ]);
+          copyStatus.textContent = "Kopiert med tabeller og lenker. Lim inn i Confluence med Cmd+V eller Ctrl+V.";
+        } catch (error) {
+          console.error("Kunne ikke kopiere oversikten til utklippstavlen.", error);
+          copyStatus.textContent = "Nettleseren kunne ikke kopiere automatisk. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+        }
+      });
+    </script>
+  </body>
+</html>

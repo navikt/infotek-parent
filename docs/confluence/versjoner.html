@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Programvareversjoner og logging for forvaltede applikasjoner</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        color: #172B4D;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+
+      h1 { border-bottom: 2px solid #DFE1E6; padding-bottom: 8px; margin-bottom: 12px; }
+      h2 { border-bottom: 1px solid #DFE1E6; padding-bottom: 6px; margin-top: 32px; }
+      h3 { margin-top: 26px; }
+      table { border-collapse: collapse; width: 100%; margin: 14px 0 24px; }
+      th { background-color: #F4F5F7; padding: 8px 12px; text-align: left; border: 1px solid #DFE1E6; font-weight: 600; }
+      td { padding: 7px 12px; border: 1px solid #DFE1E6; vertical-align: top; }
+      th[scope="row"] { background-color: #fff; padding: 7px 12px; vertical-align: top; font-weight: normal; }
+      p { margin: 12px 0; }
+      a { color: #0052CC; }
+      code { background: #F4F5F7; border-radius: 3px; padding: 1px 4px; }
+      button { background: #0052CC; color: #fff; border: 0; border-radius: 3px; padding: 8px 12px; font: inherit; cursor: pointer; }
+      .instructions { background: #F4F5F7; border-left: 5px solid #0052CC; padding: 12px 16px; border-radius: 4px; margin: 24px 0; }
+      .meta { color: #666; font-size: 0.9em; margin-bottom: 20px; padding: 10px 0; border-bottom: 1px solid #DFE1E6; }
+      .java-25 { background-color: #f3e5f5; color: #6a1b9a; font-weight: 500; }
+      .yes { background-color: #d5f4e6; }
+      .no { background-color: #fadbd8; }
+
+      @media print {
+        .instructions { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="instructions">
+      <p>Åpne filen i nettleseren og velg «Kopier til Confluence».
+      Lim inn med vanlig innliming (Cmd+V eller Ctrl+V) i Confluence-editoren,
+      ikke som ren tekst eller HTML-kildekode.</p>
+      <button type="button" id="copy-overview">Kopier til Confluence</button>
+      <p id="copy-status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <main id="overview">
+      <h1>Programvareversjoner og logging for forvaltede applikasjoner</h1>
+      <p class="meta">Versjoner lest <time datetime="2026-12-08">8. desember 2026</time>.
+      Loggingstatus fra <time datetime="2026-06-16">16. juni 2026</time>.</p>
+      <p>Oversikten viser de 10 repoene fra den opprinnelige listen som har
+      <code>managed: true</code> i <a href="https://github.com/navikt/infotek-parent/blob/main/repos.yaml">repos.yaml</a>.
+      Nyere repoer som ikke sto i den opprinnelige listen, er ikke med.</p>
+      <p>Versjonene er deklarert i lokale POM-er, <code>package.json</code>
+      og Node-verktøyfiler. De er ikke kontrollert mot kjørende containere,
+      installerte pakker eller låsefiler. Kildelenkene peker til filene på
+      repoenes registrerte default branch.</p>
+
+      <h2>Java, Kotlin og Spring Boot</h2>
+      <p>Java viser byggmålet fra <code>java.version</code>, ikke nødvendigvis
+      JRE-versjonen i container-imaget. Kotlin viser
+      <code>kotlin.version</code>, og Spring Boot viser parent-versjonen i POM-en.</p>
+      <table aria-label="Deklarerte backend-versjoner per forvaltet repo">
+        <thead>
+          <tr>
+            <th scope="col">Repository</th>
+            <th scope="col">Default branch</th>
+            <th scope="col">Java (byggmål)</th>
+            <th scope="col">Kotlin</th>
+            <th scope="col">Spring Boot</th>
+            <th scope="col">Kilde</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><a href="https://github.com/navikt/historisk-exodus">historisk-exodus</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/historisk-exodus/blob/master/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/historisk-pensjon">historisk-pensjon</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/historisk-pensjon/blob/master/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/historisk-regnskap">historisk-regnskap</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/historisk-regnskap/blob/master/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad">historisk-tidsbegrenset-uforestonad</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad/blob/master/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotrygd-brukeroppslag">infotrygd-brukeroppslag</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotrygd-hentsaksliste">infotrygd-hentsaksliste</a></th><td><code>main</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/infotrygd-hentsaksliste/blob/main/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotek-databaseuttrekk">infotek-databaseuttrekk</a></th><td><code>main</code></td><td class="java-25">25</td><td>2.4.0</td><td>Backend: 4.2.0<br>BFF: 4.1.2</td><td><a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/backend/pom.xml">backend/pom.xml</a><br><a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/backend-for-frontend/pom.xml">backend-for-frontend/pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotek-statistikk">infotek-statistikk</a></th><td><code>main</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.2.0</td><td><a href="https://github.com/navikt/infotek-statistikk/blob/main/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotrygd-feed-proxy-v2">infotrygd-feed-proxy-v2</a></th><td><code>main</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.1.2</td><td><a href="https://github.com/navikt/infotrygd-feed-proxy-v2/blob/main/pom.xml">pom.xml</a></td></tr>
+          <tr><th scope="row"><a href="https://github.com/navikt/infotrygd-replikering">infotrygd-replikering</a></th><td><code>master</code></td><td class="java-25">25</td><td>2.4.0</td><td>4.1.2</td><td><a href="https://github.com/navikt/infotrygd-replikering/blob/master/pom.xml">pom.xml</a></td></tr>
+        </tbody>
+      </table>
+      <p>Alle ti repoene deklarerer Java 25 og Kotlin 2.4.0.
+      Databaseuttrekk har ulike Spring Boot-versjoner i backend og BFF;
+      disse er derfor oppført hver for seg.</p>
+
+      <h2>Node.js og frontend</h2>
+      <p>Tabellen viser de seks repoene med frontend blant de ti ovenfor.
+      Node.js-krav kommer fra <code>engines.node</code>. En eventuell
+      verktøypinne fra <code>.nvmrc</code> eller frontend-POM er vist separat.
+      pnpm viser <code>packageManager</code>, uten integritetshashen.</p>
+      <p>React, TypeScript, Vite og Aksel er versjonskrav fra
+      <code>package.json</code>, ikke eksakte låste pakkeversjoner.
+      Tegn som <code>^</code>, <code>&gt;=</code> og <code>||</code> er beholdt.
+      React DOM har samme krav som React i disse filene. Aksel viser
+      <code>@navikt/ds-react</code> og <code>@navikt/ds-css</code>, som har
+      samme krav per repo.</p>
+      <table aria-label="Deklarerte frontend-versjoner og verktøykrav">
+        <thead>
+          <tr><th scope="col">Repository</th><th scope="col">Node.js-krav</th><th scope="col">Node.js-pinne</th><th scope="col">pnpm-pinne</th><th scope="col">React</th><th scope="col">TypeScript</th><th scope="col">Vite</th><th scope="col">Aksel</th><th scope="col">Kilder</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">historisk-pensjon</th><td><code>^22.23.4 || ^24.22.1 || ^26.12.1</code></td><td>24.22.1</td><td>10.33.0</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.3.8</code></td><td><code>^8.23.0</code></td><td><a href="https://github.com/navikt/historisk-pensjon/blob/master/frontend/package.json">package.json</a><br><a href="https://github.com/navikt/historisk-pensjon/blob/master/.nvmrc">.nvmrc</a></td></tr>
+          <tr><th scope="row">historisk-regnskap</th><td><code>^24.22.1 || ^26.12.1</code></td><td>24.22.1</td><td>10.33.0</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.3.8</code></td><td><code>^8.23.1</code></td><td><a href="https://github.com/navikt/historisk-regnskap/blob/master/frontend/package.json">package.json</a><br><a href="https://github.com/navikt/historisk-regnskap/blob/master/frontend/.nvmrc">.nvmrc</a></td></tr>
+          <tr><th scope="row">historisk-tidsbegrenset-uforestonad</th><td><code>^24.22.1 || ^26.12.1</code></td><td>Ikke oppført i kildene</td><td>10.33.0</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.4.0</code></td><td><code>^8.23.2</code></td><td><a href="https://github.com/navikt/historisk-tidsbegrenset-uforestonad/blob/master/frontend/package.json">package.json</a></td></tr>
+          <tr><th scope="row">infotrygd-brukeroppslag</th><td><code>^24.22.1 || ^26.12.1</code></td><td>24.22.1</td><td>11.5.1</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.3.8</code></td><td><code>^8.23.0</code></td><td><a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/backend-for-frontend/frontend/package.json">package.json</a><br><a href="https://github.com/navikt/infotrygd-brukeroppslag/blob/master/backend-for-frontend/frontend/.nvmrc">.nvmrc</a></td></tr>
+          <tr><th scope="row">infotek-databaseuttrekk</th><td><code>^24.22.1 || ^26.12.1</code></td><td>Ikke oppført i kildene</td><td>11.5.1</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.3.5</code></td><td><code>^8.20.0</code></td><td><a href="https://github.com/navikt/infotek-databaseuttrekk/blob/main/frontend/package.json">package.json</a></td></tr>
+          <tr><th scope="row">infotek-statistikk</th><td><code>^24.22.1 || ^26.12.1</code></td><td>24.22.1 (Maven-bygg)</td><td>10.33.0</td><td><code>^19.3.1</code></td><td><code>^7.0.2</code></td><td><code>^8.4.0</code></td><td><code>^8.23.2</code></td><td><a href="https://github.com/navikt/infotek-statistikk/blob/main/frontend/package.json">package.json</a><br><a href="https://github.com/navikt/infotek-statistikk/blob/main/frontend/pom.xml">frontend/pom.xml</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Loggingstatus fra 16. juni 2026</h2>
+      <p>Loggingstatusen under er beholdt fra den opprinnelige listen.
+      Den er ikke oppdatert ved versjonsgjennomgangen. ✅ = Markert som
+      tatt i bruk i datagrunnlaget. ❌ = Markert som ikke tatt i bruk.</p>
+      <table aria-label="Historisk loggingstatus, 16. juni 2026">
+        <thead><tr><th scope="col">Repository</th><th scope="col">Grafana Loki</th><th scope="col">Team Logs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">historisk-exodus</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">historisk-pensjon</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">historisk-regnskap</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">historisk-tidsbegrenset-uforestonad</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotrygd-brukeroppslag</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotrygd-hentsaksliste</th><td class="yes">✅</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotek-databaseuttrekk</th><td class="no">❌</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotek-statistikk</th><td class="no">❌</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotrygd-feed-proxy-v2</th><td class="no">❌</td><td class="no">❌</td></tr>
+          <tr><th scope="row">infotrygd-replikering</th><td class="yes">✅</td><td class="no">❌</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Grafana Loki: historisk-exodus, historisk-pensjon, historisk-regnskap,
+        historisk-tidsbegrenset-uforestonad, infotrygd-brukeroppslag,
+        infotrygd-hentsaksliste og infotrygd-replikering (7 applikasjoner).</li>
+        <li>Team Logs: Ingen (0 applikasjoner).</li>
+      </ul>
+    </main>
+    <script>
+      const overview = document.getElementById("overview");
+      const copyStatus = document.getElementById("copy-status");
+      const styleProperties = [
+        "font-family", "font-size", "font-weight", "line-height",
+        "color", "background-color", "border-collapse", "border",
+        "padding", "margin", "text-align", "vertical-align", "text-decoration"
+      ];
+
+      for (const element of [overview, ...overview.querySelectorAll("*")]) {
+        const computed = window.getComputedStyle(element);
+        for (const property of styleProperties) {
+          element.style.setProperty(property, computed.getPropertyValue(property));
+        }
+      }
+
+      document.getElementById("copy-overview").addEventListener("click", async () => {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(overview);
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+          copyStatus.textContent = "Nettleseren støtter ikke kopieringsknappen. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+          return;
+        }
+
+        try {
+          const content = overview.cloneNode(true);
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([content.outerHTML], { type: "text/html" }),
+              "text/plain": new Blob([overview.innerText], { type: "text/plain" })
+            })
+          ]);
+          copyStatus.textContent = "Kopiert med tabeller og lenker. Lim inn i Confluence med Cmd+V eller Ctrl+V.";
+        } catch (error) {
+          console.error("Kunne ikke kopiere oversikten til utklippstavlen.", error);
+          copyStatus.textContent = "Nettleseren kunne ikke kopiere automatisk. Innholdet er markert. Kopier med Cmd+C eller Ctrl+C og lim inn i Confluence.";
+        }
+      });
+    </script>
+  </body>
+</html>

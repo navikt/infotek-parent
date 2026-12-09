@@ -1,0 +1,233 @@
+flowchart LR
+    %% Local source snapshot: 14 managed repositories + infotek-parent.
+    %% Solid arrows: implemented calls/data access. Dotted: conditional/configured/infrastructure.
+    %% Thick arrows: implemented Kafka production/consumption. E references: system-arkitektur.md.
+
+    subgraph ACTORS["User / External Actors"]
+        USER["Nav-ansatt"]
+        DEV["Utvikler / CI"]
+        GOSYS["Gosys via<br/>infotrygd-sak-rest-facade<br/>(ekstern, konfigurert)"]
+        EF["familie-ef-sak<br/>(ekstern konsument)"]
+        FEEDCALLER["STS-autorisert feed-konsument<br/>(ekstern)"]
+        HELTCALLER["Helt-konsument<br/>NEEDS VERIFICATION"]
+    end
+
+    subgraph UI["Frontend / User Interfaces"]
+        %% repository: infotekportalen
+        R02["R02 infotekportalen<br/>Statisk lenkeportal + Node-server"]
+        %% repository: infotrygd-the-final-countdown
+        R05["R05 infotrygd-the-final-countdown<br/>Statisk React-app + Node-server"]
+        UI01["React-kontrolloversikt<br/>(i R01)"]
+        UI03["React-databaseuttrekk<br/>(i R03)"]
+        UI04["React-statistikk<br/>(i R04)"]
+        UI06["React-brukeroppslag<br/>(i R06)"]
+        UIH["Tre separate React-klienter<br/>pensjon / regnskap / TU<br/>(i R11 / R12 / R13)"]
+        UI14["React-Genie<br/>(i R14)"]
+    end
+
+    subgraph ENTRY["API Gateway / Entry Points"]
+        WW["Wonderwall per app<br/>Entra-innlogging, ikke felles gateway"]
+        %% repository: infotek-databaseuttrekk
+        R03["R03 infotek-databaseuttrekk<br/>infotrygd-databaseuttrekk-frontend<br/>BFF i GCP"]
+        %% repository: infotrygd-brukeroppslag
+        R06["R06 infotrygd-brukeroppslag<br/>infotrygd-brukeroppslag-frontend<br/>BFF i GCP"]
+        %% repository: historisk-exodus
+        R10["R10 historisk-exodus<br/>Oracle-uttrekksgateway i FSS"]
+        EXHELT["historisk-exodus-helt<br/>(samme R10-kode, eget schema/policy)"]
+        %% repository: infotrygd-feed-proxy-v2
+        R07["R07 infotrygd-feed-proxy-v2<br/>STS-inn / Azure client_credentials-ut"]
+    end
+
+    subgraph SERVICES["Backend Applications / Services"]
+        %% repository: infotek-minimum-kontrollrammeverk
+        R01["R01 infotek-minimum-kontrollrammeverk<br/>Kontroller / svar / rapporter"]
+        DBBACK["infotrygd-databaseuttrekk-backend<br/>(samme R03)<br/>Prod FSS, dev GCP/mock"]
+        %% repository: infotek-statistikk
+        R04["R04 infotek-statistikk<br/>Månedstall / importutkast"]
+        BRBACK["infotrygd-brukeroppslag-backend<br/>(samme R06), FSS"]
+        %% repository: infotrygd-hentsaksliste
+        R08["R08 infotrygd-hentsaksliste<br/>infotrygd-hentsaksliste-backend, FSS"]
+        %% repository: historisk-pensjon
+        R11["R11 historisk-pensjon<br/>Innsyn + import, GCP"]
+        %% repository: historisk-regnskap
+        R12["R12 historisk-regnskap<br/>Innsyn + import, GCP"]
+        %% repository: historisk-tidsbegrenset-uforestonad
+        R13["R13 historisk-tidsbegrenset-uforestonad<br/>TU / attføring / rehabilitering, GCP"]
+        %% repository: genie
+        R14["R14 genie<br/>Sak / brev / klage / utbetaling, GCP"]
+        PDF["genie-pdfgen<br/>(samme R14), HTTP/PDF"]
+    end
+
+    subgraph LIBS["Shared Libraries / Common Components"]
+        COMMON["R06 common<br/>Intern Maven-modul"]
+        GLIBS["R14 libs + genie-api<br/>Interne Maven-biblioteker / OpenAPI-klient"]
+        %% repository: infotek-parent
+        R15["R15 infotek-parent<br/>Make / Python / repos.yaml<br/>Ikke runtime-applikasjon"]
+        PACKAGES["GitHub Packages<br/>Maven parent / frontend-config<br/>Ingen scoped appforbruker funnet"]
+    end
+
+    subgraph BATCH["Batch Processing / Scheduled Jobs"]
+        HJOBS["Tre separate jobbkøer i R11/R12/R13<br/>Vedvarende task-/iterator-tilstand<br/>Pollintervall 30 s"]
+        CLEAN["Importutkast-opprydding i R04<br/>Hver time"]
+        GJOB["Oppgavegjenoppretting i R14<br/>Cron 06:00 + ShedLock"]
+        %% repository: infotrygd-replikering
+        R09["R09 infotrygd-replikering<br/>Replikeringsmonitor, FSS<br/>Pollintervall 30 s; flytter ikke data"]
+    end
+
+    subgraph KAFKA["Messaging / Kafka"]
+        PAY["infotek.utbetaling.v1"]
+        STATUS["helved.status.v1"]
+        KLAGE["klage.behandling-events.v1"]
+        SAKSTAT["infotek.genie.statistikk.saksbehandling.v1<br/>Downstream-konsument ukjent"]
+    end
+
+    subgraph DATA["Databaser / dataeierskap"]
+        subgraph SOURCES["Oracle-kilder i FSS"]
+            ORACLE[("Oracle / Infotrygd<br/>Lesetilgang etter workload/schema<br/>Fysisk deling: NEEDS VERIFICATION")]
+        end
+        subgraph APPDB["App-eide PostgreSQL-databaser i GCP / Cloud SQL"]
+            PG01[("infotek-minimum-kontrollrammeverk<br/>PostgreSQL 18 / schema kontroll<br/>Kontroller / perioder / svar / rapporter")]
+            PG04[("infotek-statistikk<br/>PostgreSQL 18 / schema statistikk<br/>Månedstall / historikk / importutkast")]
+            PG11[("historisk-pensjon<br/>PostgreSQL 14<br/>PS/PSH / tmp_import / jobber")]
+            PG12[("historisk-regnskap<br/>PostgreSQL 15<br/>KP/UH / tmp_import / jobber")]
+            PG13[("historisk-tidsbegrenset-uforestonad<br/>PostgreSQL 16<br/>T/AF/RR / tmp_import / jobber")]
+            PG14[("genie<br/>PostgreSQL 18<br/>Saker / vedtak / betaling / brev / ShedLock")]
+        end
+    end
+
+    subgraph EXTERNAL["External Systems"]
+        ENTRA["Entra ID<br/>JWT / OBO / client_credentials"]
+        STS["STS / JWT discovery<br/>for feed-innkall"]
+        PDL["PDL<br/>GraphQL"]
+        TM["Tilgangsmaskin<br/>REST personkontroll"]
+        EREG["EREG<br/>REST organisasjoner"]
+        DOCUMENT["Dokarkiv / Dokdist / SAF<br/>Journal / distribusjon / dokument"]
+        TASKEMP["Oppgave / Entra Proxy<br/>Oppgaver / enheter / tema"]
+        KABAL["Kabal<br/>REST oversendelse / Kafka-events"]
+        HELVED["Helved (abetal / peisschtappern)<br/>Betalingskontrakt og status<br/>GRU/GRA blokkert i lokal kode"]
+        FEEDAPIS["BAKS / FPSAK / sykepenger /<br/>yrkesskade / Inst2 / Oppgave"]
+        VAULT["Vault<br/>Mountede Oracle-credentials"]
+    end
+
+    subgraph INFRA["Infrastructure / Deployment"]
+        NAIS["Nais Applications<br/>infotek / infotrygd / historisk<br/>GCP + FSS; deploystatus ikke verifisert"]
+        OBS["Prometheus / Grafana / logs<br/>Audit etter appkonfigurasjon"]
+        CI["GitHub Actions + Docker-images<br/>Maven / pnpm / registries"]
+    end
+
+    USER -->|"HTTPS / navigasjon [E01]"| UI
+    USER -->|"Innlogging [E26]"| WW
+    WW -.->|"OIDC / sesjon [E26]"| ENTRA
+    UI01 -->|"REST /api [E01]"| R01
+    UI03 -->|"REST /api [E01]"| R03
+    UI04 -->|"REST /api [E01]"| R04
+    UI06 -->|"REST /api [E01]"| R06
+    UIH -->|"REST /api [E01]"| R11
+    UIH -->|"REST /api [E01]"| R12
+    UIH -->|"REST /api [E01]"| R13
+    UI14 -->|"REST / OpenAPI-klient [E01]"| R14
+
+    R03 -->|"REST / OBO [E02]"| DBBACK
+    R03 -.->|"REST POST /api/importutkast / OBO<br/>enabled=true; runtime NEEDS VERIFICATION [E03]"| R04
+    R06 -->|"REST POST /api/innsyn/bruker / OBO [E04]"| BRBACK
+    R11 -->|"REST /api/hentUttrekk, /api/tellRader<br/>client_credentials [E05]"| R10
+    R12 -->|"REST / uttrekk / client_credentials [E05]"| R10
+    R13 -->|"REST / uttrekk / client_credentials [E05]"| R10
+    R10 -->|"Paginerte JSON-batcher [E05]"| HJOBS
+    HJOBS -->|"tmp_import + domeneimport [E05]"| PG11
+    HJOBS -->|"tmp_import + domeneimport [E05]"| PG12
+    HJOBS -->|"tmp_import + domeneimport [E05]"| PG13
+
+    R01 -->|"JPA/JDBC, eier [E07]"| PG01
+    R04 -->|"JPA/JDBC, eier [E07]"| PG04
+    R11 -->|"JDBC, eier [E07]"| PG11
+    R12 -->|"JDBC, eier [E07]"| PG12
+    R13 -->|"JDBC, eier [E07]"| PG13
+    R14 -->|"JPA/JDBC, eier [E07]"| PG14
+    DBBACK -->|"JDBC, leser prod [E06]"| ORACLE
+    BRBACK -->|"JDBC, leser [E06]"| ORACLE
+    R08 -->|"JDBC, leser [E06]"| ORACLE
+    R09 -->|"SQL status / max(OPPDATERT) [E06]"| ORACLE
+    R10 -->|"JDBC uttrekk [E06]"| ORACLE
+    EXHELT -->|"JDBC, eget schema [E20]"| ORACLE
+
+    R14 -->|"HTTP POST genpdf [E08]"| PDF
+    R14 -->|"REST oversendelse v4 [E09]"| KABAL
+    R14 ==>|"Kafka produce [E10]"| PAY
+    PAY -.->|"Topic-ACL; ekstern implementasjon<br/>NEEDS VERIFICATION [E10]"| HELVED
+    HELVED -.->|"Forventet ekstern statusprodusent<br/>NEEDS VERIFICATION [E11]"| STATUS
+    STATUS ==>|"Kafka consume / fagsystem-filter [E11]"| R14
+    KABAL -.->|"Forventet ekstern eventprodusent<br/>NEEDS VERIFICATION [E12]"| KLAGE
+    KLAGE ==>|"Kafka consume / kildefilter [E12]"| R14
+    R14 ==>|"Kafka produce [E13]"| SAKSTAT
+
+    BRBACK -->|"GraphQL [E14]"| PDL
+    R08 -->|"GraphQL [E14]"| PDL
+    R11 -->|"GraphQL [E14]"| PDL
+    R12 -->|"GraphQL [E14]"| PDL
+    R13 -->|"GraphQL [E14]"| PDL
+    R14 -->|"GraphQL [E14]"| PDL
+    BRBACK -->|"REST / persontilgang [E15]"| TM
+    R08 -->|"REST / brukerløp; systemunntak [E15]"| TM
+    R11 -->|"REST / persontilgang [E15]"| TM
+    R12 -->|"REST / persontilgang [E15]"| TM
+    R13 -->|"REST / persontilgang [E15]"| TM
+    R14 -->|"REST / persontilgang [E15]"| TM
+    R12 -->|"REST [E16]"| EREG
+    R14 -->|"REST [E16]"| EREG
+    R14 -->|"REST + SAF GraphQL [E17]"| DOCUMENT
+    R14 -->|"REST [E17]"| TASKEMP
+    R09 -->|"Prometheus gauges [E18]"| OBS
+    VAULT -.->|"Mount / JDBC-credentials [E06]"| DBBACK
+    VAULT -.->|"Mount / JDBC-credentials [E06]"| BRBACK
+    VAULT -.->|"Mount / JDBC-credentials [E06]"| R08
+    VAULT -.->|"Mount / JDBC-credentials [E06]"| R09
+    VAULT -.->|"Mount / JDBC-credentials [E06]"| R10
+    VAULT -.->|"Mount / JDBC-credentials [E20]"| EXHELT
+
+    HELTCALLER -.->|"Konfigurert konsument, runtime<br/>NEEDS VERIFICATION [E20]"| EXHELT
+    GOSYS -.->|"REST POST /api/innsyn/saksliste<br/>Konfigurert konsument [E21]"| R08
+    EF -.->|"REST /api/ensligForsoerger/harPensjonsdata<br/>Konfigurert konsument [E22]"| R11
+    FEEDCALLER -->|"REST / STS JWT [E23]"| R07
+    R07 -.->|"JWT discovery / validering [E23]"| STS
+    R07 -->|"REST / egne Azure client_credentials [E24]"| FEEDAPIS
+    R07 -.->|"client_credentials [E24]"| ENTRA
+    R03 -.->|"OBO [E02/E03]"| ENTRA
+    R06 -.->|"OBO [E04]"| ENTRA
+    R11 -.->|"client_credentials til Exodus [E05]"| ENTRA
+    R12 -.->|"client_credentials til Exodus [E05]"| ENTRA
+    R13 -.->|"client_credentials til Exodus [E05]"| ENTRA
+
+    HJOBS -.->|"In-process scheduler [E25]"| R11
+    HJOBS -.->|"In-process scheduler [E25]"| R12
+    HJOBS -.->|"In-process scheduler [E25]"| R13
+    CLEAN -->|"Slett utløpte utkast [E25]"| PG04
+    GJOB -->|"Oppgavearbeid / ShedLock [E25]"| R14
+    R06 -.->|"Maven build, intern [E27]"| COMMON
+    BRBACK -.->|"Maven build, intern [E27]"| COMMON
+    R14 -.->|"Maven / generert TS-klient, intern [E27]"| GLIBS
+    DEV -->|"CLI / workflows [E19]"| R15
+    R15 -.->|"Publiserer byggkonfigurasjon [E19]"| PACKAGES
+    R15 -.->|"Managed repo-verktøy, ikke runtime [E19]"| CI
+    CI -.->|"Docker / Nais deploy [E28]"| NAIS
+    NAIS -.->|"Hoster server-workloads [E28]"| SERVICES
+    NAIS -.->|"Hoster gateway/BFF-workloads<br/>og app-sidecars [E28]"| ENTRY
+    NAIS -.->|"Hoster statisk HTTP-server [E28]"| R02
+    NAIS -.->|"Hoster statisk HTTP-server [E28]"| R05
+    NAIS -.->|"Hoster Oracle-monitor [E28]"| R09
+    NAIS -.->|"Plattformintegrasjoner [E18/E28]"| OBS
+
+    subgraph LEGEND["Legend"]
+        L1["Heltrukket: implementert kall / data"]
+        L2["Stiplet: betinget, konfigurert,<br/>bygg eller infrastruktur (se etikett)"]
+        L3["Tykk pil: Kafka produce/consume<br/>Ekstern provider verifiseres separat"]
+        L4["Sylinder: datalager<br/>R-ID: faktisk repository"]
+    end
+    classDef critical fill:#fff2cc,stroke:#b45f06,stroke-width:3px
+    classDef tooling fill:#eeeeee,stroke:#666666,stroke-dasharray:5 5
+    classDef storage fill:#e7f0ff,stroke:#3765a8
+    classDef verify fill:#fff0f0,stroke:#a53d3d,stroke-dasharray:5 5
+    class R10,ENTRA critical
+    class R15,PACKAGES,COMMON,GLIBS tooling
+    class ORACLE,PG01,PG04,PG11,PG12,PG13,PG14 storage
+    class HELTCALLER,SAKSTAT verify
